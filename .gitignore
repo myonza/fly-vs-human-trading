@@ -1,0 +1,16 @@
+# Python virtual environment and bytecode
+.venv/
+__pycache__/
+*.pyc
+
+# Node
+node_modules/
+
+# Local test output, logs and backups
+npm-test-output.txt
+*.log
+task12-backup/
+
+# Market data cache: rebuildable with scripts/fetch_*.py.
+# The app does not read it. Build and training scripts do.
+data/markets/

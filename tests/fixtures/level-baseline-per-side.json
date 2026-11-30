@@ -1,0 +1,86 @@
+{
+  "description": "五关果蝇基准，费用为每边成交额的 0.1%（买入额与卖出额各计一次）。与 handoff.md 第 4 节数字存在差异，差异原因是费用修正，见 tests/fixtures/handoff-levels.json。",
+  "feeRule": "fee = 0.001 × Σ|目标金额 − 当前持仓金额|，不再除以 2",
+  "settings": {
+    "market": "US",
+    "symbols": [
+      "AAPL",
+      "MSFT",
+      "NVDA",
+      "AMZN",
+      "GOOGL",
+      "META",
+      "TSLA",
+      "JPM",
+      "XOM",
+      "WMT"
+    ],
+    "initialCash": 100000,
+    "rules": {
+      "market": "US",
+      "feeRate": 0.001,
+      "allowFractionalShares": true,
+      "tPlusOne": false,
+      "priceLimit": null
+    },
+    "rebalanceEvery": 3,
+    "topK": 3,
+    "threshold": 0
+  },
+  "data": {
+    "market": "data/market_data.json",
+    "model": "data/fly_model.json"
+  },
+  "levels": [
+    {
+      "index": 1,
+      "start": "2026-01-02",
+      "end": "2026-03-03",
+      "finalEquity": 90550.84129201176,
+      "totalReturn": -0.09449158707988248,
+      "maxDrawdown": -0.13872064293505815,
+      "feesPaid": 1527.969950852054,
+      "tradeCount": 64
+    },
+    {
+      "index": 2,
+      "start": "2026-03-03",
+      "end": "2026-04-29",
+      "finalEquity": 101254.59790658766,
+      "totalReturn": 0.012545979065876622,
+      "maxDrawdown": -0.10177389297882045,
+      "feesPaid": 1682.4179642642814,
+      "tradeCount": 63
+    },
+    {
+      "index": 3,
+      "start": "2026-04-29",
+      "end": "2026-06-26",
+      "finalEquity": 94140.5483898653,
+      "totalReturn": -0.058594516101346916,
+      "maxDrawdown": -0.13806426962729967,
+      "feesPaid": 1777.7428885896663,
+      "tradeCount": 62
+    },
+    {
+      "index": 4,
+      "start": "2026-06-26",
+      "end": "2026-08-24",
+      "finalEquity": 123352.75728497547,
+      "totalReturn": 0.23352757284975456,
+      "maxDrawdown": -0.05254550310248152,
+      "feesPaid": 1855.7995012634697,
+      "tradeCount": 60
+    },
+    {
+      "index": 5,
+      "start": "2026-08-24",
+      "end": "2026-10-20",
+      "finalEquity": 108427.54592899504,
+      "totalReturn": 0.0842754592899504,
+      "maxDrawdown": -0.04420704497895134,
+      "feesPaid": 2066.441994821675,
+      "tradeCount": 70
+    }
+  ]
+}

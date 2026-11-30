@@ -1,0 +1,246 @@
+/**
+ * 页面级检查：在 DOM 替身中运行 src/app.js 的控制器（与浏览器相同的代码和 session），走完市场选择、场景选择、
+ * 加载失败与重试、一局结算、下一关、重玩。替身不做布局，手机宽度与视觉检查见 docs/manual-test-us.md。
+ */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { LEVEL_DAYS, createLevelGame } from '../src/app-state.js';
+import { startApp } from '../src/app.js';
+import { formatSignedPct, formatUsd } from '../src/settlement.js';
+import { createDomStub, eventFor } from './helpers/dom-stub.js';
+import { createLocalFetch, readProjectJson } from './helpers/local-fetch.js';
+
+const index = readProjectJson('data/scenarios/index.json');
+const entry = index.scenarios.find((s) => s.market === 'US' && s.id === '2020-covid');
+const data = readProjectJson(`data/${entry.data}`);
+const model = readProjectJson(`data/${entry.model}`);
+const { dates, pool } = data;
+const dateStrings = (text) => text.match(/\d{4}-\d{2}-\d{2}/g) ?? [];
+
+/** 启动页面，停在市场选择页。 */
+async function boot(failures) {
+  const stub = createDomStub();
+  const { fetchFn } = createLocalFetch({ failures });
+  const app = startApp({ doc: stub.doc, fetchFn });
+  await app.ready;
+  return { $: stub.byId, stub, session: app.session };
+}
+
+/** 在市场选择页点击一个市场。 */
+function pickMarket(ui, market) {
+  ui.$('market-list').handlers.click(eventFor({ market }));
+}
+
+/** 在交易面板确认一笔操作（或今日不操作），然后锁定。 */
+function lockDay(ui, order) {
+  if (order) {
+    ui.stub.sideButtons.find((b) => b.dataset.side === order.side).handlers.click();
+    ui.stub.fractionButtons.find((b) => b.dataset.fraction === String(order.fraction)).handlers.click();
+    ui.$('confirm-order').handlers.click();
+  } else {
+    ui.$('confirm-hold').handlers.click();
+  }
+  ui.$('lock-button').handlers.click();
+}
+
+function assertNoFutureDates(ui) {
+  const today = ui.$('current-date').textContent;
+  for (const id of ['chart-body', 'neural-body', 'stock-rows', 'fly-body']) {
+    for (const date of dateStrings(ui.$(id).innerHTML)) {
+      assert.ok(date <= today, `${id} 不应出现未来日期 ${date}（当前 ${today}）`);
+    }
+  }
+}
+
+test('首页先选市场：列出美股入门版与 A 股地狱版（名称与难度来自索引）；选择美股后列出 3 个场景，显示标普涨跌；未选择场景前不显示游戏', async () => {
+  const ui = await boot();
+  assert.equal(ui.$('status').hidden, true);
+  assert.equal(ui.$('market-screen').hidden, false);
+  assert.equal(ui.$('scenario-screen').hidden, true);
+  assert.equal(ui.$('game').hidden, true);
+  const markets = ui.$('market-list').innerHTML;
+  assert.ok(markets.includes('美股入门版') && markets.includes('A 股地狱版'));
+  assert.ok(markets.includes('入门') && markets.includes('地狱'));
+  assert.ok(markets.includes('无 T+1，无涨跌停'), '美股卡片列出规则摘要');
+  assert.ok(markets.includes('T+1'), 'A 股卡片列出 T+1');
+
+  pickMarket(ui, 'US');
+  assert.equal(ui.$('market-screen').hidden, true);
+  assert.equal(ui.$('scenario-screen').hidden, false);
+  assert.match(ui.$('market-hint').textContent, /美股入门版：3 个历史场景/);
+
+  const list = ui.$('scenario-list').innerHTML;
+  for (const s of index.scenarios.filter((x) => x.market === 'US')) {
+    assert.ok(list.includes(s.title), `场景卡片应包含原文标题：${s.title}`);
+  }
+  assert.ok(list.includes('-39.48%'));
+  assert.ok(list.includes('-0.76%'));
+  assert.ok(list.includes('+21.68%'));
+  assert.ok(list.includes('标普 500 区间涨跌'));
+  assert.ok(list.includes('已完成 0/3 关'));
+  assert.ok(ui.$('scenario-basis').innerHTML.includes('2008-09-01 为劳动节休市'), '规则页应列出各场景依据');
+});
+
+test('索引加载失败：显示错误与重试按钮，不显示市场或场景；重试成功后进入市场选择', async () => {
+  const ui = await boot(new Map([['./data/scenarios/index.json', 'http']]));
+  assert.equal(ui.$('status').hidden, false);
+  assert.match(ui.$('status-text').textContent, /加载失败：scenarios\/index\.json 返回 HTTP 500/);
+  assert.equal(ui.$('retry-button').hidden, false);
+  assert.equal(ui.$('status-back').hidden, true);
+  assert.equal(ui.$('market-list').innerHTML, '', '索引失败时不显示任何市场');
+  assert.equal(ui.$('scenario-list').innerHTML, '', '索引失败时不显示任何场景');
+  assert.equal(ui.$('market-screen').hidden, true);
+
+  await ui.$('retry-button').handlers.click();
+  assert.equal(ui.$('status').hidden, true);
+  assert.equal(ui.$('market-screen').hidden, false);
+  assert.ok(ui.$('market-list').innerHTML.includes('美股入门版'));
+});
+
+test('场景文件加载失败：显示错误与重试和返回按钮，不显示关卡或数字；重试成功后打开关卡列表', async () => {
+  const ui = await boot(new Map([['./data/scenarios/US-2020-covid.json', 'network']]));
+  pickMarket(ui, 'US');
+  await ui.$('scenario-list').handlers.click(eventFor({ scenarioId: '2020-covid' }));
+
+  assert.equal(ui.$('status').hidden, false);
+  assert.match(ui.$('status-text').textContent, /加载失败：scenarios\/US-2020-covid\.json 请求失败/);
+  assert.equal(ui.$('retry-button').hidden, false);
+  assert.equal(ui.$('status-back').hidden, false);
+  assert.equal(ui.$('level-screen').hidden, true);
+  assert.equal(ui.$('game').hidden, true);
+  assert.equal(ui.$('level-list').innerHTML, '', '错误状态下不显示关卡');
+  assert.doesNotMatch(ui.$('status-text').textContent, /\$\d/, '错误文字中不应出现金额');
+
+  await ui.$('retry-button').handlers.click();
+  assert.equal(ui.$('status').hidden, true);
+  assert.equal(ui.$('level-screen').hidden, false);
+  assert.match(ui.$('level-list').innerHTML, /第 1 关/);
+});
+
+test('场景文件加载失败后可以返回场景选择', async () => {
+  const ui = await boot(new Map([['./data/scenarios/US-2023-ai.json', 'http']]));
+  pickMarket(ui, 'US');
+  await ui.$('scenario-list').handlers.click(eventFor({ scenarioId: '2023-ai' }));
+  assert.equal(ui.$('status').hidden, false);
+
+  ui.$('status-back').handlers.click();
+  assert.equal(ui.$('status').hidden, true);
+  assert.equal(ui.$('scenario-screen').hidden, false);
+});
+
+test('关卡顺序：第 2 关未开放，点击无效并显示原因；游戏界面不显示', async () => {
+  const ui = await boot();
+  pickMarket(ui, 'US');
+  await ui.$('scenario-list').handlers.click(eventFor({ scenarioId: '2020-covid' }));
+  assert.match(ui.$('level-list').innerHTML, /data-level-index="1" disabled/);
+
+  ui.$('level-list').handlers.click(eventFor({ levelIndex: '1' }));
+  assert.equal(ui.$('game').hidden, true);
+  assert.equal(ui.$('level-screen').hidden, false);
+  assert.match(ui.$('level-message').textContent, /第 2 关尚未开放/);
+});
+
+test('返回市场选择按钮：从场景列表回到市场选择', async () => {
+  const ui = await boot();
+  pickMarket(ui, 'US');
+  ui.$('back-to-markets').handlers.click();
+  assert.equal(ui.$('market-screen').hidden, false);
+  assert.equal(ui.$('scenario-screen').hidden, true);
+});
+
+test('走完三关：结算数字与引擎一致，下一关可用，最后一关无下一关，重玩回到第 1 天', async () => {
+  const ui = await boot();
+  pickMarket(ui, 'US');
+  await ui.$('scenario-list').handlers.click(eventFor({ scenarioId: '2020-covid' }));
+  ui.$('level-list').handlers.click(eventFor({ levelIndex: '0' }));
+  assert.equal(ui.$('game').hidden, false);
+  assert.match(ui.$('level-label').textContent, /第 1 关 \/ 共 3 关/);
+  assert.equal(ui.$('finish').hidden, true);
+
+  // 第 1 关：第 1 天买入 pool[0] 的 25%，之后每天今日不操作。与界面默认值一致。
+  const engine = createLevelGame({ entry, data, model, levelIndex: 0 });
+  engine.chooseOrder({ symbol: pool[0], side: 'buy', fraction: 0.25 });
+  engine.lockAndAdvance();
+  for (let day = 1; day < LEVEL_DAYS; day++) {
+    engine.chooseHold();
+    engine.lockAndAdvance();
+  }
+  const expected = engine.getView().summary;
+
+  lockDay(ui, { side: 'buy', fraction: 0.25 });
+  for (let day = 1; day < LEVEL_DAYS; day++) {
+    lockDay(ui, null);
+    if (day === 9) {
+      assertNoFutureDates(ui);
+      assert.equal((ui.$('neural-body').innerHTML.match(/<circle /g) ?? []).length, 48, '锁定后显示 32 + 16 个点');
+    }
+  }
+
+  const finish = ui.$('finish');
+  assert.equal(finish.hidden, false);
+  assert.ok(finish.innerHTML.includes('关卡结束'));
+  assert.ok(finish.innerHTML.includes(formatUsd(expected.playerFinal)), '玩家终值应与引擎一致');
+  assert.ok(finish.innerHTML.includes(formatUsd(expected.flyFinal)), '果蝇终值应与引擎一致');
+  assert.ok(finish.innerHTML.includes(formatSignedPct(expected.playerReturn)));
+  assert.ok(finish.innerHTML.includes(formatUsd(expected.flyFees)));
+  assert.ok(finish.innerHTML.includes(`${expected.playerTradeCount} 笔`));
+  assert.match(finish.innerHTML, /data-action="replay"/);
+  assert.match(finish.innerHTML, /data-action="scenarios"/);
+  assert.match(finish.innerHTML, /下一关：第 2 关/);
+
+  // 下一关
+  finish.handlers.click(eventFor({ action: 'next' }));
+  assert.match(ui.$('level-label').textContent, /第 2 关 \/ 共 3 关/);
+  assert.match(ui.$('day-label').textContent, /第 1 天 \/ 共 40 天/);
+  assert.match(ui.$('player-equity').textContent, /^\$100,000\.00$/);
+  assert.match(ui.$('fly-equity').textContent, /^\$100,000\.00$/);
+
+  for (let day = 0; day < LEVEL_DAYS; day++) lockDay(ui, null);
+  assert.match(ui.$('finish').innerHTML, /下一关：第 3 关/);
+
+  // 第 3 关：没有下一关，重玩回到第 1 天
+  ui.$('finish').handlers.click(eventFor({ action: 'next' }));
+  for (let day = 0; day < LEVEL_DAYS; day++) lockDay(ui, null);
+  assert.doesNotMatch(ui.$('finish').innerHTML, /data-action="next"/);
+  assert.match(ui.$('finish').innerHTML, /本场景已是最后一关/);
+
+  ui.$('finish').handlers.click(eventFor({ action: 'replay' }));
+  assert.match(ui.$('level-label').textContent, /第 3 关 \/ 共 3 关/);
+  assert.match(ui.$('day-label').textContent, /第 1 天 \/ 共 40 天/);
+  assert.match(ui.$('player-equity').textContent, /^\$100,000\.00$/);
+  assert.equal(ui.$('finish').hidden, true);
+});
+
+test('结算页的返回场景选择按钮：回到当前市场的场景列表，场景卡片显示已完成的进度', async () => {
+  const ui = await boot();
+  pickMarket(ui, 'US');
+  await ui.$('scenario-list').handlers.click(eventFor({ scenarioId: '2020-covid' }));
+  ui.$('level-list').handlers.click(eventFor({ levelIndex: '0' }));
+  for (let day = 0; day < LEVEL_DAYS; day++) lockDay(ui, null);
+
+  ui.$('finish').handlers.click(eventFor({ action: 'scenarios' }));
+  assert.equal(ui.$('game').hidden, true);
+  assert.equal(ui.$('scenario-screen').hidden, false);
+  assert.match(ui.$('scenario-list').innerHTML, /已完成 1\/3 关/);
+});
+
+test('A 股地狱版：界面显示不复权成交价、后复权涨跌标注、一手金额提示，货币为人民币', async () => {
+  const ui = await boot();
+  pickMarket(ui, 'CN');
+  assert.match(ui.$('market-hint').textContent, /A 股地狱版：3 个历史场景/);
+  assert.ok(ui.$('scenario-list').innerHTML.includes('沪深300 区间涨跌'), 'A 股场景的基准为沪深300');
+
+  await ui.$('scenario-list').handlers.click(eventFor({ scenarioId: '2015-crash' }));
+  ui.$('level-list').handlers.click(eventFor({ levelIndex: '0' }));
+  assert.equal(ui.$('game').hidden, false);
+  assert.equal(ui.$('market-label').textContent, 'A 股地狱版');
+  assert.match(ui.$('player-equity').textContent, /^¥100,000\.00$/);
+  assert.equal(ui.$('stock-price-head').textContent, '不复权（成交价）');
+  assert.match(ui.$('stock-change-head').textContent, /后复权/);
+  assert.match(ui.$('stocks-hint').textContent, /不复权（成交价）/);
+  assert.match(ui.$('chart-title').textContent, /不复权（成交价）/);
+  assert.equal(ui.$('lot-hint').hidden, false);
+  assert.match(ui.$('lot-hint').textContent, /100 股为一手/);
+  assert.match(ui.$('lot-hint').textContent, /一手需要 ¥/);
+});

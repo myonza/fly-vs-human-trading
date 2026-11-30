@@ -1,0 +1,332 @@
+{
+  "generated": "2026-11-30T02:48:55.951Z",
+  "report": [
+    {
+      "viewport": {
+        "name": "375x812",
+        "width": 375,
+        "height": 812,
+        "mobile": true
+      },
+      "home": {
+        "screenshotHeightPx": 832,
+        "marketCards": [
+          "入门3 个历史场景 美股入门版 规则较简单，适合先熟悉玩法。 · 单边手续费 0.1%· 允许小数股· 无 T+1，无涨跌停 虚拟资金：美元，每局 $100,000.00",
+          "地狱3 个历史场景 A 股地狱版 加入 T+1、涨跌停、100 股整手、卖出印花税与停牌等 A 股规则，难度更高。 · T+1：当日买入的股份当日不能卖出· 涨跌停：主板 10%，创业板与科创板 20%· 100 股整手· 卖出收印花税；佣金万 2.5、每笔最低 5 元（待核实）· 停牌不能交易 虚拟资金：人民币，每局 ¥100,000.00"
+        ],
+        "layout": {
+          "innerWidth": 375,
+          "pageScrollWidth": 375,
+          "pageHorizontalOverflow": false,
+          "rulesOpen": false,
+          "cards": [
+            {
+              "text": "入门3 个历史场景 美股入门版 规则较简单，适合先熟悉玩法。 · 单边手续费 0",
+              "widthPx": 319,
+              "heightPx": 209,
+              "innerOverflowX": false
+            },
+            {
+              "text": "地狱3 个历史场景 A 股地狱版 加入 T+1、涨跌停、100 股整手、卖出印花",
+              "widthPx": 319,
+              "heightPx": 299,
+              "innerOverflowX": false
+            }
+          ]
+        }
+      },
+      "usScenarios": {
+        "screenshotHeightPx": 863,
+        "scenarioCards": [
+          "熊市已完成 0/3 关 2008 年金融危机：雷曼破产 区间 2008-09-02 至 2009-02-24 标普 500 区间涨跌 -39.48% 关卡数 3 关",
+          "反转已完成 0/3 关 2020 年 3 月疫情暴跌 区间 2020-02-19 至 2020-08-10 标普 500 区间涨跌 -0.76% 关卡数 3 关",
+          "牛市已完成 0/3 关 2023–2024 年 AI 行情 区间 2023-10-02 至 2024-03-25 标普 500 区间涨跌 +21.68% 关卡数 3 关"
+        ],
+        "layout": {
+          "innerWidth": 375,
+          "pageScrollWidth": 375,
+          "pageHorizontalOverflow": false,
+          "rulesOpen": false,
+          "cards": [
+            {
+              "text": "入门3 个历史场景 美股入门版 规则较简单，适合先熟悉玩法。 · 单边手续费 0",
+              "widthPx": 0,
+              "heightPx": 0,
+              "innerOverflowX": false
+            },
+            {
+              "text": "地狱3 个历史场景 A 股地狱版 加入 T+1、涨跌停、100 股整手、卖出印花",
+              "widthPx": 0,
+              "heightPx": 0,
+              "innerOverflowX": false
+            },
+            {
+              "text": "熊市已完成 0/3 关 2008 年金融危机：雷曼破产 区间 2008-09-0",
+              "widthPx": 319,
+              "heightPx": 160,
+              "innerOverflowX": false
+            },
+            {
+              "text": "反转已完成 0/3 关 2020 年 3 月疫情暴跌 区间 2020-02-19",
+              "widthPx": 319,
+              "heightPx": 160,
+              "innerOverflowX": false
+            },
+            {
+              "text": "牛市已完成 0/3 关 2023–2024 年 AI 行情 区间 2023-10",
+              "widthPx": 319,
+              "heightPx": 160,
+              "innerOverflowX": false
+            }
+          ]
+        }
+      },
+      "usScenario2008Levels": {
+        "screenshotHeightPx": 823,
+        "levelRows": [
+          {
+            "title": "第 1 关",
+            "status": "未完成",
+            "disabled": false,
+            "dates": "2008-09-02 至 2008-10-28，40 个交易日"
+          },
+          {
+            "title": "第 2 关",
+            "status": "未开放",
+            "disabled": true,
+            "dates": "2008-10-28 至 2008-12-24，40 个交易日"
+          },
+          {
+            "title": "第 3 关",
+            "status": "未开放",
+            "disabled": true,
+            "dates": "2008-12-24 至 2009-02-24，40 个交易日"
+          }
+        ],
+        "layout": {
+          "innerWidth": 375,
+          "pageScrollWidth": 375,
+          "pageHorizontalOverflow": false,
+          "rulesOpen": false,
+          "cards": [
+            {
+              "text": "入门3 个历史场景 美股入门版 规则较简单，适合先熟悉玩法。 · 单边手续费 0",
+              "widthPx": 0,
+              "heightPx": 0,
+              "innerOverflowX": false
+            },
+            {
+              "text": "地狱3 个历史场景 A 股地狱版 加入 T+1、涨跌停、100 股整手、卖出印花",
+              "widthPx": 0,
+              "heightPx": 0,
+              "innerOverflowX": false
+            },
+            {
+              "text": "熊市已完成 0/3 关 2008 年金融危机：雷曼破产 区间 2008-09-0",
+              "widthPx": 0,
+              "heightPx": 0,
+              "innerOverflowX": false
+            },
+            {
+              "text": "反转已完成 0/3 关 2020 年 3 月疫情暴跌 区间 2020-02-19",
+              "widthPx": 0,
+              "heightPx": 0,
+              "innerOverflowX": false
+            },
+            {
+              "text": "牛市已完成 0/3 关 2023–2024 年 AI 行情 区间 2023-10",
+              "widthPx": 0,
+              "heightPx": 0,
+              "innerOverflowX": false
+            },
+            {
+              "text": "第 1 关未完成 2008-09-02 至 2008-10-28，40 个交易日",
+              "widthPx": 319,
+              "heightPx": 80,
+              "innerOverflowX": false
+            },
+            {
+              "text": "第 2 关未开放 2008-10-28 至 2008-12-24，40 个交易日",
+              "widthPx": 319,
+              "heightPx": 105,
+              "innerOverflowX": false
+            },
+            {
+              "text": "第 3 关未开放 2008-12-24 至 2009-02-24，40 个交易日",
+              "widthPx": 319,
+              "heightPx": 105,
+              "innerOverflowX": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "viewport": {
+        "name": "1280x800",
+        "width": 1280,
+        "height": 800,
+        "mobile": false
+      },
+      "home": {
+        "screenshotHeightPx": 800,
+        "marketCards": [
+          "入门3 个历史场景 美股入门版 规则较简单，适合先熟悉玩法。 · 单边手续费 0.1%· 允许小数股· 无 T+1，无涨跌停 虚拟资金：美元，每局 $100,000.00",
+          "地狱3 个历史场景 A 股地狱版 加入 T+1、涨跌停、100 股整手、卖出印花税与停牌等 A 股规则，难度更高。 · T+1：当日买入的股份当日不能卖出· 涨跌停：主板 10%，创业板与科创板 20%· 100 股整手· 卖出收印花税；佣金万 2.5、每笔最低 5 元（待核实）· 停牌不能交易 虚拟资金：人民币，每局 ¥100,000.00"
+        ],
+        "layout": {
+          "innerWidth": 1280,
+          "pageScrollWidth": 1280,
+          "pageHorizontalOverflow": false,
+          "rulesOpen": false,
+          "cards": [
+            {
+              "text": "入门3 个历史场景 美股入门版 规则较简单，适合先熟悉玩法。 · 单边手续费 0",
+              "widthPx": 438,
+              "heightPx": 280,
+              "innerOverflowX": false
+            },
+            {
+              "text": "地狱3 个历史场景 A 股地狱版 加入 T+1、涨跌停、100 股整手、卖出印花",
+              "widthPx": 438,
+              "heightPx": 280,
+              "innerOverflowX": false
+            }
+          ]
+        }
+      },
+      "usScenarios": {
+        "screenshotHeightPx": 800,
+        "scenarioCards": [
+          "熊市已完成 0/3 关 2008 年金融危机：雷曼破产 区间 2008-09-02 至 2009-02-24 标普 500 区间涨跌 -39.48% 关卡数 3 关",
+          "反转已完成 0/3 关 2020 年 3 月疫情暴跌 区间 2020-02-19 至 2020-08-10 标普 500 区间涨跌 -0.76% 关卡数 3 关",
+          "牛市已完成 0/3 关 2023–2024 年 AI 行情 区间 2023-10-02 至 2024-03-25 标普 500 区间涨跌 +21.68% 关卡数 3 关"
+        ],
+        "layout": {
+          "innerWidth": 1280,
+          "pageScrollWidth": 1280,
+          "pageHorizontalOverflow": false,
+          "rulesOpen": false,
+          "cards": [
+            {
+              "text": "入门3 个历史场景 美股入门版 规则较简单，适合先熟悉玩法。 · 单边手续费 0",
+              "widthPx": 0,
+              "heightPx": 0,
+              "innerOverflowX": false
+            },
+            {
+              "text": "地狱3 个历史场景 A 股地狱版 加入 T+1、涨跌停、100 股整手、卖出印花",
+              "widthPx": 0,
+              "heightPx": 0,
+              "innerOverflowX": false
+            },
+            {
+              "text": "熊市已完成 0/3 关 2008 年金融危机：雷曼破产 区间 2008-09-0",
+              "widthPx": 288,
+              "heightPx": 160,
+              "innerOverflowX": false
+            },
+            {
+              "text": "反转已完成 0/3 关 2020 年 3 月疫情暴跌 区间 2020-02-19",
+              "widthPx": 288,
+              "heightPx": 160,
+              "innerOverflowX": false
+            },
+            {
+              "text": "牛市已完成 0/3 关 2023–2024 年 AI 行情 区间 2023-10",
+              "widthPx": 288,
+              "heightPx": 160,
+              "innerOverflowX": false
+            }
+          ]
+        }
+      },
+      "usScenario2008Levels": {
+        "screenshotHeightPx": 800,
+        "levelRows": [
+          {
+            "title": "第 1 关",
+            "status": "未完成",
+            "disabled": false,
+            "dates": "2008-09-02 至 2008-10-28，40 个交易日"
+          },
+          {
+            "title": "第 2 关",
+            "status": "未开放",
+            "disabled": true,
+            "dates": "2008-10-28 至 2008-12-24，40 个交易日"
+          },
+          {
+            "title": "第 3 关",
+            "status": "未开放",
+            "disabled": true,
+            "dates": "2008-12-24 至 2009-02-24，40 个交易日"
+          }
+        ],
+        "layout": {
+          "innerWidth": 1280,
+          "pageScrollWidth": 1280,
+          "pageHorizontalOverflow": false,
+          "rulesOpen": false,
+          "cards": [
+            {
+              "text": "入门3 个历史场景 美股入门版 规则较简单，适合先熟悉玩法。 · 单边手续费 0",
+              "widthPx": 0,
+              "heightPx": 0,
+              "innerOverflowX": false
+            },
+            {
+              "text": "地狱3 个历史场景 A 股地狱版 加入 T+1、涨跌停、100 股整手、卖出印花",
+              "widthPx": 0,
+              "heightPx": 0,
+              "innerOverflowX": false
+            },
+            {
+              "text": "熊市已完成 0/3 关 2008 年金融危机：雷曼破产 区间 2008-09-0",
+              "widthPx": 0,
+              "heightPx": 0,
+              "innerOverflowX": false
+            },
+            {
+              "text": "反转已完成 0/3 关 2020 年 3 月疫情暴跌 区间 2020-02-19",
+              "widthPx": 0,
+              "heightPx": 0,
+              "innerOverflowX": false
+            },
+            {
+              "text": "牛市已完成 0/3 关 2023–2024 年 AI 行情 区间 2023-10",
+              "widthPx": 0,
+              "heightPx": 0,
+              "innerOverflowX": false
+            },
+            {
+              "text": "第 1 关未完成 2008-09-02 至 2008-10-28，40 个交易日",
+              "widthPx": 288,
+              "heightPx": 125,
+              "innerOverflowX": false
+            },
+            {
+              "text": "第 2 关未开放 2008-10-28 至 2008-12-24，40 个交易日",
+              "widthPx": 288,
+              "heightPx": 125,
+              "innerOverflowX": false
+            },
+            {
+              "text": "第 3 关未开放 2008-12-24 至 2009-02-24，40 个交易日",
+              "widthPx": 288,
+              "heightPx": 125,
+              "innerOverflowX": false
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "consoleIssues": [
+    {
+      "type": "log-error",
+      "text": "Failed to load resource: the server responded with a status of 404 (File not found)",
+      "url": "http://localhost:8080/favicon.ico"
+    }
+  ]
+}

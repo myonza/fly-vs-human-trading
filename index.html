@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BEAT THE FLY｜今天，你能跑赢一只果蝇吗？</title>
+  <link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">BEAT THE FLY</div>
+    <p class="tagline">今天，你能跑赢一只果蝇吗？虚拟资金，不构成投资建议。</p>
+  </header>
+
+  <div class="rules-wrap">
+    <details class="rules" id="rules">
+      <summary>规则与模型说明（点击展开）</summary>
+      <div class="rules-body">
+        <h2>怎么玩</h2>
+        <ol>
+          <li>先选市场：美股入门版或 A 股地狱版。两个市场玩法相同，交易规则不同。</li>
+          <li>玩家与一只果蝇各持 100,000 虚拟资金（美股为美元，A 股为人民币），使用同一股票池、同一成交价和同一手续费规则。</li>
+          <li>每个交易日确认买入、卖出或今日不操作，然后锁定并推进一天。买卖按当日成交价成交，比例为可用现金或当前持仓的 25%、50%、100%。</li>
+          <li>果蝇在玩家锁定后才显示当日动作。每 3 个交易日调仓一次，最多持有 3 只，等权；没有正分股票时空仓。</li>
+          <li>关卡共 40 个交易日。终点不再开新仓，按最后收盘价比较总资产。总资产更高者胜，完全相等为平局。</li>
+          <li>每个场景分为 3 关。第 1 关默认开放，完成后才能进入下一关；已完成的关卡可以重玩。</li>
+        </ol>
+
+        <h2>市场与难度</h2>
+        <ul>
+          <li>美股入门版：无 T+1，无涨跌停，允许小数股，单边手续费 0.1%。</li>
+          <li>A 股地狱版：T+1、涨跌停、100 股整手、卖出印花税、佣金和停牌都按 A 股规则。下面"A 股地狱版规则"列出全部参数。</li>
+          <li>难度只来自市场和规则本身。行情、果蝇模型和成交计算方式相同，只有交易规则不同。</li>
+        </ul>
+
+        <h2>模型说明</h2>
+        <ul>
+          <li>接线图不等于完整生物智能。</li>
+          <li>当前版本是简化神经网络交易员：14 个输入特征，两层隐藏层（32 和 16 个神经元），3 个输出（卖出、持有、买入）。它不是完整果蝇连接组。</li>
+          <li>行情输入、动作读出和手续费规则由本应用设定，不是果蝇自己的感官或决策机制。</li>
+          <li>神经点阵显示的是这个网络在所选股票上的数值激活，不是对果蝇脑活动的测量。</li>
+        </ul>
+
+        <h2>风险与边界</h2>
+        <ul>
+          <li>全部交易使用虚拟资金。不保证盈利，不构成投资建议。</li>
+          <li>不承诺果蝇稳定获胜。一局的结果不代表长期表现。</li>
+          <li>本版不做成绩复制和本地存档。进度只保存在本页，刷新即回到市场选择。</li>
+        </ul>
+
+        <h2>场景怎么选</h2>
+        <ul>
+          <li>选股民记忆深刻的历史时期，再用基准指数的涨跌确认阶段（下跌、反转或上涨）。美股基准为标普 500，A 股基准为沪深300。</li>
+          <li>各场景的依据（来自数据索引）：</li>
+        </ul>
+        <ul id="scenario-basis"></ul>
+
+        <h2>股票池与训练口径（两个市场）</h2>
+        <ul>
+          <li>股票池：场景开始前 60 个交易日平均成交额最高的 100 只股票。成交额是“热门”的代理指标，选股只使用场景开始之前的数据。</li>
+          <li>训练：每个场景的果蝇模型只使用场景开始之前的数据训练。</li>
+          <li>2008 年场景：训练时每天按当日已上市的股票排名（除以当日股票数减 1），推理时按 100 只股票排名（除以 99）。两者口径不同。</li>
+        </ul>
+
+        <h2>美股入门版规则</h2>
+        <ul>
+          <li>股票池：场景开始日当天或之前最近一期的 S&amp;P 500 成分记录中（2008 年为 2008-08-28，2020 年为 2020-01-28，2023 年为 2023-10-02），Yahoo 有开始前 60 个交易日完整数据的公司。</li>
+          <li>幸存者偏差：股票池只来自 Yahoo 仍有数据的成分股。退市、改名或 Yahoo 无数据的公司没有入选，结果会偏向存活下来的公司。</li>
+          <li>费用：玩家和果蝇费用相同，每边成交额的 0.1%，买入和卖出各收一次。</li>
+          <li>没有 T+1 和涨跌停限制，允许小数股。成交价为复权收盘，与估值口径相同。</li>
+          <li>数据来源：Yahoo Finance 公开图表接口（无需 API Key）。历史成分股：fja05680/sp500 公开文件（GitHub）。</li>
+        </ul>
+
+        <h2>A 股地狱版规则</h2>
+        <p>以下参数为假设，标注“待核实”的需在提交前对照交易所与券商公告核对。本版不承诺盈利，不构成投资建议，全部使用虚拟资金。</p>
+        <ul>
+          <li><strong>T+1</strong>：当日买入的股份当日不能卖出，次日起可卖。</li>
+          <li><strong>涨跌停</strong>：主板 10%，创业板与科创板 20%，ST 5%。涨停不能买入，跌停不能卖出。普通交易日的基准为前一交易日不复权收盘价。除权日的基准为前一交易日后复权价 ÷ 当日复权因子，只使用当日及之前的数据。ST 规则未启用，因为本版数据没有历史 ST 状态。新股上市首 5 日不设涨跌幅的规则未实现。</li>
+          <li><strong>100 股整手</strong>：买卖数量按 100 股取整，不足一手的部分留作现金。清仓时可以卖出不足一手的零股。科创板 200 股起买未实现，统一按 100 股。买入时界面会显示一手所需金额（成交金额加佣金）。</li>
+          <li><strong>卖出印花税</strong>：只在卖出时收取，2023 年 8 月 28 日起税率为 0.05%（待核实）。</li>
+          <li><strong>佣金</strong>：万 2.5，每笔最低 5 元，买卖双边（假设，待核实）。过户费忽略。</li>
+          <li><strong>停牌不能交易</strong>：交易所停牌的日子，价格用前一交易日价格填充，成交量记为 0，买入和卖出均被拒绝。</li>
+          <li><strong>价格口径</strong>：成交、整手、涨跌停与停牌使用不复权价（成交价）。收益与估值使用后复权价。股票列表和图表显示不复权收盘，当日涨跌标注为后复权口径。</li>
+          <li><strong>除权</strong>：除权日持股数按复权因子调整，零头以现金结算（按不复权收盘价）。派息计入持股数（近似）。</li>
+          <li><strong>候选池（前视偏差）</strong>：沪深300、中证500、创业板指、科创50 当前成分的并集，去重后 816 只。场景开始时已上市、且开始前 60 个交易日行情完整的股票入选，按 60 日平均成交额（未复权）取前 100 只。候选成分来自当前快照，存在前视偏差与幸存者偏差。</li>
+          <li><strong>剔除 689009</strong>：九号公司（689009）三个窗口的行情获取均失败，属于数据错误，已排除。</li>
+          <li><strong>果蝇与随机对照的停牌规则</strong>：果蝇在每个调仓日先排除当日停牌的股票，再选分数最高的 3 只。随机对照同样在调仓日先排除停牌股票，再用固定随机种子选 3 只。</li>
+          <li><strong>买入持有对照</strong>（离线基准，游戏中不显示）：场景开始日，按开始前 60 个交易日平均成交额从高到低，贪心选入不停牌、不涨停、且一手成本不超过 100,000 ÷ 入选数的股票，等权买入，持有到终点不调仓。</li>
+          <li><strong>模型限制</strong>：果蝇模型与美股版相同，是简化神经网络，不是完整果蝇连接组。</li>
+        </ul>
+
+        <h2>数据来源</h2>
+        <ul>
+          <li>美股日线：Yahoo Finance 公开图表接口，无需 API Key。历史成分股：fja05680/sp500 公开文件（GitHub）。</li>
+          <li>A 股日线：新浪财经行情（经 AKShare 的 stock_zh_a_hist_sina 接口拉取，本地缓存）。指数成分：沪深300、中证500、科创50 来自中证指数公司公开名单，创业板指来自新浪财经，均为当前快照。</li>
+          <li>数据可能有缺失、错误或事后修订，请勿作为投资依据。各数据源的使用条款以原始来源为准。</li>
+        </ul>
+      </div>
+    </details>
+  </div>
+
+  <div id="app" class="app">
+    <noscript><p class="status-text">本页需要启用 JavaScript。</p></noscript>
+
+    <section id="status" class="status" role="status" hidden>
+      <p id="status-text" class="status-text"></p>
+      <div class="status-actions">
+        <button type="button" id="retry-button" class="primary" hidden>重试</button>
+        <button type="button" id="status-back" hidden>返回场景选择</button>
+      </div>
+    </section>
+
+    <section id="market-screen" class="screen" aria-labelledby="market-heading" hidden>
+      <div class="screen-head">
+        <h1 id="market-heading">选择市场</h1>
+        <p class="hint">两个市场玩法相同，交易规则不同。进度按市场分开保存。</p>
+      </div>
+      <ul id="market-list" class="card-list"></ul>
+    </section>
+
+    <section id="scenario-screen" class="screen" aria-labelledby="scenario-heading" hidden>
+      <div class="screen-head">
+        <button type="button" id="back-to-markets">← 返回市场选择</button>
+        <h1 id="scenario-heading">选择场景</h1>
+        <p id="market-hint" class="hint"></p>
+      </div>
+      <ul id="scenario-list" class="card-list"></ul>
+    </section>
+
+    <section id="level-screen" class="screen" aria-labelledby="level-scenario-title" hidden>
+      <div class="screen-head">
+        <button type="button" id="back-to-scenarios">← 返回场景选择</button>
+        <p id="level-progress" class="kicker"></p>
+        <h1 id="level-scenario-title"></h1>
+        <p id="level-basis" class="hint"></p>
+        <p id="level-benchmark" class="hint"></p>
+      </div>
+      <p class="hint">关卡按顺序开放：完成上一关后才能进入下一关。进度只保存在本页，刷新即清空。</p>
+      <ul id="level-list" class="card-list"></ul>
+      <p id="level-message" class="message" role="alert"></p>
+    </section>
+
+    <main id="game" class="game" hidden>
+      <section class="level-bar" aria-label="关卡信息">
+        <div class="level-bar-row">
+          <p class="kicker"><span id="market-label"></span><span id="level-label"></span></p>
+          <button type="button" id="back-to-levels">返回关卡列表</button>
+        </div>
+        <p class="hint">返回后本局未完成，进度不保存。</p>
+        <h1 id="scenario-title"></h1>
+        <p id="day-label" class="day-label"></p>
+      </section>
+
+      <section class="scoreboard" aria-label="比分">
+        <div class="score-cell">
+          <span class="label">玩家资产</span>
+          <strong id="player-equity" class="num"></strong>
+        </div>
+        <div class="score-cell">
+          <span class="label">果蝇资产</span>
+          <strong id="fly-equity" class="num"></strong>
+        </div>
+        <div class="score-cell">
+          <span class="label">差额（玩家 − 果蝇）</span>
+          <strong id="gap" class="num"></strong>
+          <span id="leader" class="leader"></span>
+        </div>
+        <div class="score-cell">
+          <span class="label">当前交易日</span>
+          <strong id="current-date" class="num"></strong>
+        </div>
+      </section>
+
+      <section id="finish" class="finish" hidden></section>
+
+      <div class="grid">
+        <div class="main-column">
+          <section class="panel chart" aria-labelledby="chart-title">
+            <h2 id="chart-title">价格走势</h2>
+            <div id="chart-body"></div>
+          </section>
+
+          <section class="panel stocks" aria-labelledby="stocks-title">
+            <h2 id="stocks-title">股票池（100 只）</h2>
+            <p id="stocks-hint" class="hint">点击代码选中股票。价格为复权收盘，成交和估值都按这个价格计算。</p>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">代码</th>
+                    <th scope="col" class="num" id="stock-price-head">复权收盘</th>
+                    <th scope="col" class="num" id="stock-change-head">当日涨跌</th>
+                    <th scope="col" class="num">玩家持仓</th>
+                    <th scope="col" class="num">果蝇持仓</th>
+                  </tr>
+                </thead>
+                <tbody id="stock-rows"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <div class="side-column">
+          <section class="panel trade" aria-labelledby="trade-title">
+            <h2 id="trade-title">你的操作</h2>
+            <div class="field">
+              <label for="order-symbol" class="label">股票</label>
+              <select id="order-symbol"></select>
+            </div>
+            <div class="field">
+              <span class="label" id="side-label">方向</span>
+              <div class="segmented" role="group" aria-labelledby="side-label">
+                <button type="button" data-side="buy" aria-pressed="true">买入</button>
+                <button type="button" data-side="sell" aria-pressed="false">卖出</button>
+              </div>
+            </div>
+            <div class="field">
+              <span class="label" id="fraction-label">比例</span>
+              <div class="segmented" role="group" aria-labelledby="fraction-label">
+                <button type="button" data-fraction="0.25" aria-pressed="true">25%</button>
+                <button type="button" data-fraction="0.5" aria-pressed="false">50%</button>
+                <button type="button" data-fraction="1" aria-pressed="false">100%</button>
+              </div>
+              <p class="hint">买入按可用现金的比例，卖出按当前持仓的比例。每个交易日只能确认一笔操作。</p>
+            </div>
+            <p id="lot-hint" class="hint" hidden></p>
+            <p id="draft-preview" class="preview" aria-live="polite"></p>
+            <div class="actions">
+              <button type="button" id="confirm-order">确认买卖</button>
+              <button type="button" id="confirm-hold">今日不操作</button>
+            </div>
+            <p id="decision-text" class="decision"></p>
+            <button type="button" id="lock-button" class="primary lock" disabled>锁定并推进一天</button>
+            <p id="message" class="message" role="alert"></p>
+          </section>
+
+          <section class="panel detail" aria-labelledby="detail-title">
+            <h2 id="detail-title">选中股票</h2>
+            <div id="detail-body"></div>
+          </section>
+
+          <section class="panel fly" aria-labelledby="fly-title">
+            <h2 id="fly-title">果蝇</h2>
+            <div id="fly-body"></div>
+            <h3>简化神经网络活动</h3>
+            <div id="neural-body"></div>
+          </section>
+
+          <section class="panel log" aria-labelledby="log-title">
+            <h2 id="log-title">操作记录</h2>
+            <ol id="log-list" class="log-list"></ol>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

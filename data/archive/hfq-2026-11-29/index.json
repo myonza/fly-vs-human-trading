@@ -1,0 +1,358 @@
+{
+  "version": 1,
+  "generated_by": "scripts/build_scenarios.py",
+  "markets": {
+    "US": {
+      "label": "美股入门版",
+      "difficulty": "entry",
+      "currency": "USD"
+    },
+    "CN": {
+      "label": "A 股地狱版",
+      "difficulty": "hell",
+      "currency": "CNY"
+    }
+  },
+  "scenarios": [
+    {
+      "id": "2008-crisis",
+      "market": "US",
+      "title": "2008 年金融危机：雷曼破产",
+      "regime": "bear",
+      "season_start": "2008-09-02",
+      "season_end": "2009-02-24",
+      "pool_rule": {
+        "lookback_days": 60,
+        "metric": "mean_amount",
+        "size": 100,
+        "amount_source": "close_x_volume",
+        "universe": "S&P 500 members on season_start"
+      },
+      "levels": [
+        {
+          "index": 1,
+          "start": "2008-09-02",
+          "end": "2008-10-28"
+        },
+        {
+          "index": 2,
+          "start": "2008-10-28",
+          "end": "2008-12-24"
+        },
+        {
+          "index": 3,
+          "start": "2008-12-24",
+          "end": "2009-02-24"
+        }
+      ],
+      "model": "models/US-2008-crisis.json",
+      "data": "scenarios/US-2008-crisis.json",
+      "benchmark": {
+        "symbol": "^GSPC",
+        "return_pct": -39.48
+      },
+      "rationale": "2008-09-01 为劳动节休市，取其后首个交易日。第一关覆盖 9 月 15 日雷曼破产。",
+      "data_quality": {
+        "members_at_start": 498,
+        "yahoo_with_60d_history": 305,
+        "yahoo_coverage_rate": 0.6124,
+        "no_yahoo_data": {
+          "empty": 2,
+          "http_400": 45,
+          "http_404": 146
+        },
+        "incomplete_60d_history": 0,
+        "calendar_thin_days": 0,
+        "pool_stops_before_season_end": 0,
+        "pool_filled_rows": 0
+      },
+      "note": "虚拟资金演示，不构成投资建议。股票池取自 2008-08-28 的 S&P 500 成分股，其中 Yahoo 有开始前 60 个交易日完整数据的 305 只（覆盖率 61.2%），按平均成交额（收盘价 × 成交量）取前 100 只。选股只使用开始日之前的数据。幸存者偏差：退市、改名或 Yahoo 无数据的成分股未入选，股票池只保留 Yahoo 上仍有数据的公司。池内股票在区间结束前均有交易数据。关卡按 40 个交易日切分，相邻关卡共用一个交易日。本数据源的 2008 年成分记录中没有雷曼兄弟（LEH），所以雷曼不在候选池中，第一关的破产事件没有对应的池内股票。"
+    },
+    {
+      "id": "2020-covid",
+      "market": "US",
+      "title": "2020 年 3 月疫情暴跌",
+      "regime": "reversal",
+      "season_start": "2020-02-19",
+      "season_end": "2020-08-10",
+      "pool_rule": {
+        "lookback_days": 60,
+        "metric": "mean_amount",
+        "size": 100,
+        "amount_source": "close_x_volume",
+        "universe": "S&P 500 members on season_start"
+      },
+      "levels": [
+        {
+          "index": 1,
+          "start": "2020-02-19",
+          "end": "2020-04-16"
+        },
+        {
+          "index": 2,
+          "start": "2020-04-16",
+          "end": "2020-06-12"
+        },
+        {
+          "index": 3,
+          "start": "2020-06-12",
+          "end": "2020-08-10"
+        }
+      ],
+      "model": "models/US-2020-covid.json",
+      "data": "scenarios/US-2020-covid.json",
+      "benchmark": {
+        "symbol": "^GSPC",
+        "return_pct": -0.76
+      },
+      "rationale": "2020-02-19 是 2 月最高收盘日（标普 500 收于 3386.15 点）。关卡覆盖 3 月 23 日低点（2237.40 点）与随后的反弹。",
+      "data_quality": {
+        "members_at_start": 505,
+        "yahoo_with_60d_history": 435,
+        "yahoo_coverage_rate": 0.8614,
+        "no_yahoo_data": {
+          "http_400": 15,
+          "http_404": 55
+        },
+        "incomplete_60d_history": 0,
+        "calendar_thin_days": 0,
+        "pool_stops_before_season_end": 0,
+        "pool_filled_rows": 0
+      },
+      "note": "虚拟资金演示，不构成投资建议。股票池取自 2020-01-28 的 S&P 500 成分股，其中 Yahoo 有开始前 60 个交易日完整数据的 435 只（覆盖率 86.1%），按平均成交额（收盘价 × 成交量）取前 100 只。选股只使用开始日之前的数据。幸存者偏差：退市、改名或 Yahoo 无数据的成分股未入选，股票池只保留 Yahoo 上仍有数据的公司。池内股票在区间结束前均有交易数据。关卡按 40 个交易日切分，相邻关卡共用一个交易日。"
+    },
+    {
+      "id": "2023-ai",
+      "market": "US",
+      "title": "2023–2024 年 AI 行情",
+      "regime": "bull",
+      "season_start": "2023-10-02",
+      "season_end": "2024-03-25",
+      "pool_rule": {
+        "lookback_days": 60,
+        "metric": "mean_amount",
+        "size": 100,
+        "amount_source": "close_x_volume",
+        "universe": "S&P 500 members on season_start"
+      },
+      "levels": [
+        {
+          "index": 1,
+          "start": "2023-10-02",
+          "end": "2023-11-28"
+        },
+        {
+          "index": 2,
+          "start": "2023-11-28",
+          "end": "2024-01-26"
+        },
+        {
+          "index": 3,
+          "start": "2024-01-26",
+          "end": "2024-03-25"
+        }
+      ],
+      "model": "models/US-2023-ai.json",
+      "data": "scenarios/US-2023-ai.json",
+      "benchmark": {
+        "symbol": "^GSPC",
+        "return_pct": 21.68
+      },
+      "rationale": "从 2023 年 10 月首个交易日开始，到 2024 年 3 月底结束。第一关覆盖 10 月 27 日低点（4117.37 点）后的反弹。",
+      "data_quality": {
+        "members_at_start": 503,
+        "yahoo_with_60d_history": 474,
+        "yahoo_coverage_rate": 0.9423,
+        "no_yahoo_data": {
+          "http_400": 14,
+          "http_404": 14
+        },
+        "incomplete_60d_history": 1,
+        "calendar_thin_days": 0,
+        "pool_stops_before_season_end": 0,
+        "pool_filled_rows": 0
+      },
+      "note": "虚拟资金演示，不构成投资建议。股票池取自 2023-10-02 的 S&P 500 成分股，其中 Yahoo 有开始前 60 个交易日完整数据的 474 只（覆盖率 94.2%），按平均成交额（收盘价 × 成交量）取前 100 只。选股只使用开始日之前的数据。幸存者偏差：退市、改名或 Yahoo 无数据的成分股未入选，股票池只保留 Yahoo 上仍有数据的公司。池内股票在区间结束前均有交易数据。关卡按 40 个交易日切分，相邻关卡共用一个交易日。"
+    },
+    {
+      "id": "2015-crash",
+      "market": "CN",
+      "title": "2015 年 A 股股灾与救市",
+      "regime": "bear",
+      "season_start": "2015-06-01",
+      "season_end": "2015-11-26",
+      "pool_rule": {
+        "lookback_days": 60,
+        "metric": "mean_amount",
+        "size": 100,
+        "amount_source": "amount_cny_unadjusted",
+        "universe": "沪深300、中证500、创业板指、科创50 当前成分并集（去重后 816 只，排除 1 只），按场景开始日已上市与开始前 60 日完整数据筛选"
+      },
+      "levels": [
+        {
+          "index": 1,
+          "start": "2015-06-01",
+          "end": "2015-07-28"
+        },
+        {
+          "index": 2,
+          "start": "2015-07-28",
+          "end": "2015-09-24"
+        },
+        {
+          "index": 3,
+          "start": "2015-09-24",
+          "end": "2015-11-26"
+        }
+      ],
+      "model": "models/CN-2015-crash.json",
+      "data": "scenarios/CN-2015-crash.json",
+      "benchmark": {
+        "symbol": "sh000300",
+        "name": "沪深300",
+        "return_pct": -25.94
+      },
+      "rationale": "用户确认的区间：2015-06-01 至 2015-11-26，覆盖股灾与救市。",
+      "data_quality": {
+        "candidates": 816,
+        "excluded": [
+          {
+            "code": "689009",
+            "name": "九号公司",
+            "reason": "三个窗口的行情获取均为 error（akshare 解析错误：ValueError: Length mismatch），数据不可用，本次构建排除。"
+          }
+        ],
+        "no_data": 292,
+        "listed_at_start": 514,
+        "coverage_rate": 0.6299,
+        "eligible_60d": 345,
+        "eligible_rate": 0.4228,
+        "incomplete_60d": 178,
+        "pool_suspended_rows": 593,
+        "pool_suspended_at_end": 4,
+        "pool_zero_volume_rows": 0
+      },
+      "note": "虚拟资金演示，不构成投资建议。候选池为 2026-11-28 快照中沪深300、中证500、创业板指、科创50 当前成分的并集，去重后 816 只。候选成分来自当前快照，存在前视偏差与幸存者偏差：开始后才纳入指数的股票已进入候选，开始后被剔除的股票未进入候选。已排除 689009（九号公司）：三个窗口的行情获取均为 error（akshare 解析错误：ValueError: Length mismatch），数据不可用，本次构建排除。另有 292 只候选在本场景窗口内没有行情记录（多为窗口开始前尚未上市），未入选。场景开始日已上市、且开始前 60 个交易日每日都有行情的股票入选，共 345 只，按 60 日平均成交额（元，未复权）取前 100 只。选股只使用开始日之前的数据。上市日用新浪第一条数据近似。价格为后复权，成交量与成交额为未复权。停牌日（交易日历中有、股票缺行）用前一交易日收盘价填充，成交量与成交额记为 0，suspended 标记为 true。佣金与印花税参数待核实。涨跌停按代码前缀判断板块；ST 规则未启用，历史 ST 状态未取得。除权日的涨跌停基准应使用未复权价，本版用后复权价近似，待核实。关卡按 40 个交易日切分，相邻关卡共用一个交易日。基准为沪深300指数。"
+    },
+    {
+      "id": "2020-covid",
+      "market": "CN",
+      "title": "2020 年疫情冲击后的反转",
+      "regime": "reversal",
+      "season_start": "2020-02-03",
+      "season_end": "2020-07-28",
+      "pool_rule": {
+        "lookback_days": 60,
+        "metric": "mean_amount",
+        "size": 100,
+        "amount_source": "amount_cny_unadjusted",
+        "universe": "沪深300、中证500、创业板指、科创50 当前成分并集（去重后 816 只，排除 1 只），按场景开始日已上市与开始前 60 日完整数据筛选"
+      },
+      "levels": [
+        {
+          "index": 1,
+          "start": "2020-02-03",
+          "end": "2020-03-30"
+        },
+        {
+          "index": 2,
+          "start": "2020-03-30",
+          "end": "2020-05-29"
+        },
+        {
+          "index": 3,
+          "start": "2020-05-29",
+          "end": "2020-07-28"
+        }
+      ],
+      "model": "models/CN-2020-covid.json",
+      "data": "scenarios/CN-2020-covid.json",
+      "benchmark": {
+        "symbol": "sh000300",
+        "name": "沪深300",
+        "return_pct": 23.86
+      },
+      "rationale": "用户确认的区间：2020-02-03 至 2020-07-28，与美股 2020 场景对应。",
+      "data_quality": {
+        "candidates": 816,
+        "excluded": [
+          {
+            "code": "689009",
+            "name": "九号公司",
+            "reason": "三个窗口的行情获取均为 error（akshare 解析错误：ValueError: Length mismatch），数据不可用，本次构建排除。"
+          }
+        ],
+        "no_data": 134,
+        "listed_at_start": 658,
+        "coverage_rate": 0.8064,
+        "eligible_60d": 630,
+        "eligible_rate": 0.7721,
+        "incomplete_60d": 51,
+        "pool_suspended_rows": 24,
+        "pool_suspended_at_end": 0,
+        "pool_zero_volume_rows": 0
+      },
+      "note": "虚拟资金演示，不构成投资建议。候选池为 2026-11-28 快照中沪深300、中证500、创业板指、科创50 当前成分的并集，去重后 816 只。候选成分来自当前快照，存在前视偏差与幸存者偏差：开始后才纳入指数的股票已进入候选，开始后被剔除的股票未进入候选。已排除 689009（九号公司）：三个窗口的行情获取均为 error（akshare 解析错误：ValueError: Length mismatch），数据不可用，本次构建排除。另有 134 只候选在本场景窗口内没有行情记录（多为窗口开始前尚未上市），未入选。场景开始日已上市、且开始前 60 个交易日每日都有行情的股票入选，共 630 只，按 60 日平均成交额（元，未复权）取前 100 只。选股只使用开始日之前的数据。上市日用新浪第一条数据近似。价格为后复权，成交量与成交额为未复权。停牌日（交易日历中有、股票缺行）用前一交易日收盘价填充，成交量与成交额记为 0，suspended 标记为 true。佣金与印花税参数待核实。涨跌停按代码前缀判断板块；ST 规则未启用，历史 ST 状态未取得。除权日的涨跌停基准应使用未复权价，本版用后复权价近似，待核实。关卡按 40 个交易日切分，相邻关卡共用一个交易日。基准为沪深300指数。"
+    },
+    {
+      "id": "2024-policy-rally",
+      "market": "CN",
+      "title": "2024 年 9 月下旬政策行情",
+      "regime": "bull",
+      "season_start": "2024-09-24",
+      "season_end": "2025-03-27",
+      "pool_rule": {
+        "lookback_days": 60,
+        "metric": "mean_amount",
+        "size": 100,
+        "amount_source": "amount_cny_unadjusted",
+        "universe": "沪深300、中证500、创业板指、科创50 当前成分并集（去重后 816 只，排除 1 只），按场景开始日已上市与开始前 60 日完整数据筛选"
+      },
+      "levels": [
+        {
+          "index": 1,
+          "start": "2024-09-24",
+          "end": "2024-11-26"
+        },
+        {
+          "index": 2,
+          "start": "2024-11-26",
+          "end": "2025-01-22"
+        },
+        {
+          "index": 3,
+          "start": "2025-01-22",
+          "end": "2025-03-27"
+        }
+      ],
+      "model": "models/CN-2024-policy-rally.json",
+      "data": "scenarios/CN-2024-policy-rally.json",
+      "benchmark": {
+        "symbol": "sh000300",
+        "name": "沪深300",
+        "return_pct": 17.32
+      },
+      "rationale": "用户确认的区间：2024-09-24 至 2025-03-27，覆盖 2024 年 9 月下旬政策行情及其后续走势。",
+      "data_quality": {
+        "candidates": 816,
+        "excluded": [
+          {
+            "code": "689009",
+            "name": "九号公司",
+            "reason": "三个窗口的行情获取均为 error（akshare 解析错误：ValueError: Length mismatch），数据不可用，本次构建排除。"
+          }
+        ],
+        "no_data": 13,
+        "listed_at_start": 798,
+        "coverage_rate": 0.9779,
+        "eligible_60d": 788,
+        "eligible_rate": 0.9657,
+        "incomplete_60d": 14,
+        "pool_suspended_rows": 0,
+        "pool_suspended_at_end": 0,
+        "pool_zero_volume_rows": 0
+      },
+      "note": "虚拟资金演示，不构成投资建议。候选池为 2026-11-28 快照中沪深300、中证500、创业板指、科创50 当前成分的并集，去重后 816 只。候选成分来自当前快照，存在前视偏差与幸存者偏差：开始后才纳入指数的股票已进入候选，开始后被剔除的股票未进入候选。已排除 689009（九号公司）：三个窗口的行情获取均为 error（akshare 解析错误：ValueError: Length mismatch），数据不可用，本次构建排除。另有 13 只候选在本场景窗口内没有行情记录（多为窗口开始前尚未上市），未入选。场景开始日已上市、且开始前 60 个交易日每日都有行情的股票入选，共 788 只，按 60 日平均成交额（元，未复权）取前 100 只。选股只使用开始日之前的数据。上市日用新浪第一条数据近似。价格为后复权，成交量与成交额为未复权。停牌日（交易日历中有、股票缺行）用前一交易日收盘价填充，成交量与成交额记为 0，suspended 标记为 true。佣金与印花税参数待核实。涨跌停按代码前缀判断板块；ST 规则未启用，历史 ST 状态未取得。除权日的涨跌停基准应使用未复权价，本版用后复权价近似，待核实。关卡按 40 个交易日切分，相邻关卡共用一个交易日。基准为沪深300指数。"
+    }
+  ]
+}

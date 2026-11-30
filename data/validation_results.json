@@ -1,0 +1,1466 @@
+{
+  "metadata": {
+    "generated_at": "2026-11-26T14:32:09.421700+00:00",
+    "data_source": "Yahoo Finance public chart API",
+    "symbols": [
+      "AAPL",
+      "MSFT",
+      "NVDA",
+      "AMZN",
+      "GOOGL",
+      "META",
+      "TSLA",
+      "JPM",
+      "XOM",
+      "WMT"
+    ],
+    "initial_capital": 100000.0,
+    "fee_rate_one_way": 0.001,
+    "top_k": 3,
+    "training_start": "2024-03-28",
+    "training_end": "2025-12-31",
+    "validation_start": "2025-07-01",
+    "validation_end": "2025-12-31",
+    "test_start": "2026-01-02",
+    "test_end": "2026-11-25",
+    "training_rows": 4420,
+    "test_days": 227,
+    "window_length": 40,
+    "window_step": 10,
+    "best_epochs_from_validation": 40,
+    "best_policy_from_validation": {
+      "rebalance_every": 3,
+      "score_threshold": 0.0,
+      "validation_total_return": 0.35987863215162075
+    },
+    "future_data_leakage": false,
+    "model_scope": "Compact neural trading agent for game-economy validation; not a full Drosophila connectome simulation."
+  },
+  "validation_model_selection": [
+    {
+      "epochs": 20,
+      "total_return": -0.00016396718775957275,
+      "final_equity": 99983.60328122404,
+      "max_drawdown": -0.09402785188155605,
+      "annualized_volatility": 0.16811665068032802,
+      "turnover_fees": 7973.191008478239
+    },
+    {
+      "epochs": 40,
+      "total_return": 0.14996452953313733,
+      "final_equity": 114996.45295331374,
+      "max_drawdown": -0.06821025116972546,
+      "annualized_volatility": 0.1609874568497653,
+      "turnover_fees": 7978.072021242865
+    },
+    {
+      "epochs": 80,
+      "total_return": 0.11259191648606492,
+      "final_equity": 111259.1916486065,
+      "max_drawdown": -0.07946169353563448,
+      "annualized_volatility": 0.17507263042831553,
+      "turnover_fees": 8007.579886579594
+    }
+  ],
+  "validation_policy_selection": [
+    {
+      "rebalance_every": 1,
+      "score_threshold": 0.0,
+      "total_return": 0.14996452953313733,
+      "final_equity": 114996.45295331374,
+      "max_drawdown": -0.06821025116972546,
+      "annualized_volatility": 0.1609874568497653,
+      "turnover_fees": 7978.072021242865
+    },
+    {
+      "rebalance_every": 1,
+      "score_threshold": 0.05,
+      "total_return": 0.1456475984094978,
+      "final_equity": 114564.75984094979,
+      "max_drawdown": -0.06071445210144799,
+      "annualized_volatility": 0.1552095586191068,
+      "turnover_fees": 7999.206720966105
+    },
+    {
+      "rebalance_every": 1,
+      "score_threshold": 0.1,
+      "total_return": 0.06157682025226463,
+      "final_equity": 106157.68202522647,
+      "max_drawdown": -0.1009668646342815,
+      "annualized_volatility": 0.21073795383718893,
+      "turnover_fees": 6904.16583882084
+    },
+    {
+      "rebalance_every": 1,
+      "score_threshold": 0.2,
+      "total_return": -0.0037400331776660245,
+      "final_equity": 99625.9966822334,
+      "max_drawdown": -0.044960000617498164,
+      "annualized_volatility": 0.05887757824749031,
+      "turnover_fees": 787.2007173043056
+    },
+    {
+      "rebalance_every": 1,
+      "score_threshold": 0.3,
+      "total_return": 0.01812338286601789,
+      "final_equity": 101812.33828660178,
+      "max_drawdown": -0.012457395887369493,
+      "annualized_volatility": 0.04264406324123351,
+      "turnover_fees": 202.40027109719
+    },
+    {
+      "rebalance_every": 3,
+      "score_threshold": 0.0,
+      "total_return": 0.35987863215162075,
+      "final_equity": 135987.86321516207,
+      "max_drawdown": -0.05222275877210558,
+      "annualized_volatility": 0.16353757622930146,
+      "turnover_fees": 3420.156352080491
+    },
+    {
+      "rebalance_every": 3,
+      "score_threshold": 0.05,
+      "total_return": 0.3516357386771496,
+      "final_equity": 135163.57386771496,
+      "max_drawdown": -0.05222275877210558,
+      "annualized_volatility": 0.15294796353329815,
+      "turnover_fees": 3179.495332469256
+    },
+    {
+      "rebalance_every": 3,
+      "score_threshold": 0.1,
+      "total_return": 0.21453430483655223,
+      "final_equity": 121453.43048365522,
+      "max_drawdown": -0.10427752866104034,
+      "annualized_volatility": 0.22755141181037142,
+      "turnover_fees": 2610.745604565192
+    },
+    {
+      "rebalance_every": 3,
+      "score_threshold": 0.2,
+      "total_return": -0.07890648421919033,
+      "final_equity": 92109.35157808097,
+      "max_drawdown": -0.11916714410453233,
+      "annualized_volatility": 0.0795938998705074,
+      "turnover_fees": 466.7531382784465
+    },
+    {
+      "rebalance_every": 3,
+      "score_threshold": 0.3,
+      "total_return": 0.07398740136696369,
+      "final_equity": 107398.74013669636,
+      "max_drawdown": -0.0004997501249376368,
+      "annualized_volatility": 0.0516202713420868,
+      "turnover_fees": 209.79348316048143
+    },
+    {
+      "rebalance_every": 5,
+      "score_threshold": 0.0,
+      "total_return": 0.22001510375969757,
+      "final_equity": 122001.51037596977,
+      "max_drawdown": -0.10634798101590504,
+      "annualized_volatility": 0.19955733983685173,
+      "turnover_fees": 2045.2171883003277
+    },
+    {
+      "rebalance_every": 5,
+      "score_threshold": 0.05,
+      "total_return": 0.1728744917850713,
+      "final_equity": 117287.44917850713,
+      "max_drawdown": -0.08342645643095514,
+      "annualized_volatility": 0.16646175585306108,
+      "turnover_fees": 1960.6287089559305
+    },
+    {
+      "rebalance_every": 5,
+      "score_threshold": 0.1,
+      "total_return": 0.058558245258911734,
+      "final_equity": 105855.82452589118,
+      "max_drawdown": -0.1306642751140501,
+      "annualized_volatility": 0.20587664600926986,
+      "turnover_fees": 1871.7951619864657
+    },
+    {
+      "rebalance_every": 5,
+      "score_threshold": 0.2,
+      "total_return": 0.09747408344941189,
+      "final_equity": 109747.4083449412,
+      "max_drawdown": -0.013765732503869588,
+      "annualized_volatility": 0.07807990242479092,
+      "turnover_fees": 214.7467442570049
+    },
+    {
+      "rebalance_every": 5,
+      "score_threshold": 0.3,
+      "total_return": -0.0011207844261259536,
+      "final_equity": 99887.92155738741,
+      "max_drawdown": -0.013765732503869477,
+      "annualized_volatility": 0.017514728294912765,
+      "turnover_fees": 99.94395774507248
+    },
+    {
+      "rebalance_every": 10,
+      "score_threshold": 0.0,
+      "total_return": 0.22169131631885763,
+      "final_equity": 122169.13163188577,
+      "max_drawdown": -0.11338775049499805,
+      "annualized_volatility": 0.20823128661916465,
+      "turnover_fees": 960.4201123532175
+    },
+    {
+      "rebalance_every": 10,
+      "score_threshold": 0.05,
+      "total_return": 0.1494656361938529,
+      "final_equity": 114946.56361938528,
+      "max_drawdown": -0.07534367792924213,
+      "annualized_volatility": 0.16202056406603793,
+      "turnover_fees": 1012.0205256078546
+    },
+    {
+      "rebalance_every": 10,
+      "score_threshold": 0.1,
+      "total_return": 0.03667744434925946,
+      "final_equity": 103667.74443492595,
+      "max_drawdown": -0.15863040962145536,
+      "annualized_volatility": 0.20129471999944923,
+      "turnover_fees": 1031.5757482194242
+    },
+    {
+      "rebalance_every": 10,
+      "score_threshold": 0.2,
+      "total_return": 0.14361018680664994,
+      "final_equity": 114361.01868066499,
+      "max_drawdown": -0.013272368688213687,
+      "annualized_volatility": 0.09984741068979537,
+      "turnover_fees": 164.16443870823483
+    },
+    {
+      "rebalance_every": 10,
+      "score_threshold": 0.3,
+      "total_return": 0.0015029505106955998,
+      "final_equity": 100150.29505106955,
+      "max_drawdown": -0.013272368688213687,
+      "annualized_volatility": 0.02615918173013664,
+      "turnover_fees": 49.97501249375312
+    },
+    {
+      "rebalance_every": 20,
+      "score_threshold": 0.0,
+      "total_return": 0.1772875181860265,
+      "final_equity": 117728.75181860264,
+      "max_drawdown": -0.10005223975023214,
+      "annualized_volatility": 0.23548177067034637,
+      "turnover_fees": 567.3917435379876
+    },
+    {
+      "rebalance_every": 20,
+      "score_threshold": 0.05,
+      "total_return": 0.10744343132022238,
+      "final_equity": 110744.34313202223,
+      "max_drawdown": -0.08672063730401025,
+      "annualized_volatility": 0.14497885408897312,
+      "turnover_fees": 508.80250853166046
+    },
+    {
+      "rebalance_every": 20,
+      "score_threshold": 0.1,
+      "total_return": 0.07507425677816282,
+      "final_equity": 107507.42567781628,
+      "max_drawdown": -0.0943859679512824,
+      "annualized_volatility": 0.16745868829028243,
+      "turnover_fees": 421.6632533304506
+    },
+    {
+      "rebalance_every": 20,
+      "score_threshold": 0.2,
+      "total_return": 0.12076400843516177,
+      "final_equity": 112076.40084351617,
+      "max_drawdown": -0.04334597973411092,
+      "annualized_volatility": 0.11504018085586784,
+      "turnover_fees": 49.97501249375312
+    },
+    {
+      "rebalance_every": 20,
+      "score_threshold": 0.3,
+      "total_return": 0.0015029505106955998,
+      "final_equity": 100150.29505106955,
+      "max_drawdown": -0.013272368688213687,
+      "annualized_volatility": 0.02615918173013664,
+      "turnover_fees": 49.97501249375312
+    }
+  ],
+  "evaluations": {
+    "fly": {
+      "label": "果蝇神经网络",
+      "full_period": {
+        "total_return": 0.010634009437831882,
+        "final_equity": 101063.4009437832,
+        "max_drawdown": -0.21033024421223478,
+        "annualized_volatility": 0.2778829056379848,
+        "turnover_fees": 4788.371318575018
+      },
+      "windows": [
+        {
+          "start": "2026-01-02",
+          "end": "2026-03-03",
+          "result": {
+            "total_return": -0.08729486629910532,
+            "final_equity": 91270.51337008947,
+            "max_drawdown": -0.13523222434432047,
+            "annualized_volatility": 0.19439827997235004,
+            "turnover_fees": 766.9847937061412
+          }
+        },
+        {
+          "start": "2026-01-16",
+          "end": "2026-03-17",
+          "result": {
+            "total_return": -0.009632322470014665,
+            "final_equity": 99036.76775299854,
+            "max_drawdown": -0.05817295914922349,
+            "annualized_volatility": 0.205421865347749,
+            "turnover_fees": 1015.0854378437745
+          }
+        },
+        {
+          "start": "2026-02-02",
+          "end": "2026-03-31",
+          "result": {
+            "total_return": -0.008833528216241393,
+            "final_equity": 99116.64717837586,
+            "max_drawdown": -0.10768330534494608,
+            "annualized_volatility": 0.20732847802713616,
+            "turnover_fees": 935.7443354276708
+          }
+        },
+        {
+          "start": "2026-02-17",
+          "end": "2026-04-15",
+          "result": {
+            "total_return": -0.011602445822954444,
+            "final_equity": 98839.75541770455,
+            "max_drawdown": -0.09005648277442391,
+            "annualized_volatility": 0.2544642706503192,
+            "turnover_fees": 789.9719856215432
+          }
+        },
+        {
+          "start": "2026-03-03",
+          "end": "2026-04-29",
+          "result": {
+            "total_return": 0.021203038927186224,
+            "final_equity": 102120.30389271863,
+            "max_drawdown": -0.09875249268829467,
+            "annualized_volatility": 0.2354737155284683,
+            "turnover_fees": 844.817300039327
+          }
+        },
+        {
+          "start": "2026-03-17",
+          "end": "2026-05-13",
+          "result": {
+            "total_return": 0.1653547654821368,
+            "final_equity": 116535.47654821367,
+            "max_drawdown": -0.031217116120454635,
+            "annualized_volatility": 0.17038676928420524,
+            "turnover_fees": 994.5291983180523
+          }
+        },
+        {
+          "start": "2026-03-31",
+          "end": "2026-05-28",
+          "result": {
+            "total_return": 0.045517477715807386,
+            "final_equity": 104551.74777158075,
+            "max_drawdown": -0.052870409678062114,
+            "annualized_volatility": 0.19515471059286071,
+            "turnover_fees": 818.1911611963574
+          }
+        },
+        {
+          "start": "2026-04-15",
+          "end": "2026-06-11",
+          "result": {
+            "total_return": -0.008187524787691691,
+            "final_equity": 99181.24752123083,
+            "max_drawdown": -0.1015590038891897,
+            "annualized_volatility": 0.2108201341450361,
+            "turnover_fees": 964.5359441878351
+          }
+        },
+        {
+          "start": "2026-04-29",
+          "end": "2026-06-26",
+          "result": {
+            "total_return": -0.05051025515827112,
+            "final_equity": 94948.97448417288,
+            "max_drawdown": -0.1345844761701951,
+            "annualized_volatility": 0.1959636927124952,
+            "turnover_fees": 892.6572982463257
+          }
+        },
+        {
+          "start": "2026-05-13",
+          "end": "2026-07-13",
+          "result": {
+            "total_return": -0.10849893194851956,
+            "final_equity": 89150.10680514804,
+            "max_drawdown": -0.15696238565462128,
+            "annualized_volatility": 0.20368758509595167,
+            "turnover_fees": 863.9693495317647
+          }
+        },
+        {
+          "start": "2026-05-28",
+          "end": "2026-07-27",
+          "result": {
+            "total_return": -0.11116891247537275,
+            "final_equity": 88883.10875246272,
+            "max_drawdown": -0.14643700370063972,
+            "annualized_volatility": 0.271335899696162,
+            "turnover_fees": 897.5544450666093
+          }
+        },
+        {
+          "start": "2026-06-11",
+          "end": "2026-08-10",
+          "result": {
+            "total_return": 0.06151572293985175,
+            "final_equity": 106151.57229398518,
+            "max_drawdown": -0.09652085032851143,
+            "annualized_volatility": 0.23647872420553379,
+            "turnover_fees": 783.918484932389
+          }
+        },
+        {
+          "start": "2026-06-26",
+          "end": "2026-08-24",
+          "result": {
+            "total_return": 0.24373779062500667,
+            "final_equity": 124373.77906250067,
+            "max_drawdown": -0.05191638131113241,
+            "annualized_volatility": 0.2779867973512424,
+            "turnover_fees": 932.0138510743222
+          }
+        },
+        {
+          "start": "2026-07-13",
+          "end": "2026-09-08",
+          "result": {
+            "total_return": 0.019992145876131184,
+            "final_equity": 101999.21458761313,
+            "max_drawdown": -0.16189057345632119,
+            "annualized_volatility": 0.3823393037801475,
+            "turnover_fees": 849.4185287326685
+          }
+        },
+        {
+          "start": "2026-07-27",
+          "end": "2026-09-22",
+          "result": {
+            "total_return": 0.00958120973929244,
+            "final_equity": 100958.12097392924,
+            "max_drawdown": -0.08455390183567091,
+            "annualized_volatility": 0.19777610977954266,
+            "turnover_fees": 945.2611810654302
+          }
+        },
+        {
+          "start": "2026-08-10",
+          "end": "2026-10-06",
+          "result": {
+            "total_return": -0.019741324564021223,
+            "final_equity": 98025.86754359788,
+            "max_drawdown": -0.06624573704625714,
+            "annualized_volatility": 0.20236931134109037,
+            "turnover_fees": 906.5601323409871
+          }
+        },
+        {
+          "start": "2026-08-24",
+          "end": "2026-10-20",
+          "result": {
+            "total_return": 0.09503299471702986,
+            "final_equity": 109503.299471703,
+            "max_drawdown": -0.042287499573721354,
+            "annualized_volatility": 0.22356986420203656,
+            "turnover_fees": 1038.4759666060572
+          }
+        },
+        {
+          "start": "2026-09-08",
+          "end": "2026-11-03",
+          "result": {
+            "total_return": 0.06419262913422474,
+            "final_equity": 106419.26291342248,
+            "max_drawdown": -0.03340332804300039,
+            "annualized_volatility": 0.12998272288569518,
+            "turnover_fees": 843.7040796336262
+          }
+        },
+        {
+          "start": "2026-09-22",
+          "end": "2026-11-17",
+          "result": {
+            "total_return": -0.04244037445594917,
+            "final_equity": 95755.96255440508,
+            "max_drawdown": -0.0659808227307096,
+            "annualized_volatility": 0.2148067647552193,
+            "turnover_fees": 948.5238135932649
+          }
+        }
+      ]
+    },
+    "buyhold": {
+      "label": "等权买入持有",
+      "full_period": {
+        "total_return": -0.06098828099448028,
+        "final_equity": 93901.17190055197,
+        "max_drawdown": -0.15938558423282834,
+        "annualized_volatility": 0.21485104173498684,
+        "turnover_fees": 4439.365776589796
+      },
+      "windows": [
+        {
+          "start": "2026-01-02",
+          "end": "2026-03-03",
+          "result": {
+            "total_return": 0.01981561244623964,
+            "final_equity": 101981.56124462397,
+            "max_drawdown": -0.03636418495350113,
+            "annualized_volatility": 0.15374434320856625,
+            "turnover_fees": 604.0999975610986
+          }
+        },
+        {
+          "start": "2026-01-16",
+          "end": "2026-03-17",
+          "result": {
+            "total_return": -0.013714883221134566,
+            "final_equity": 98628.51167788655,
+            "max_drawdown": -0.06059612075414533,
+            "annualized_volatility": 0.1596749418792271,
+            "turnover_fees": 810.0460442070687
+          }
+        },
+        {
+          "start": "2026-02-02",
+          "end": "2026-03-31",
+          "result": {
+            "total_return": -0.028563434953247535,
+            "final_equity": 97143.65650467525,
+            "max_drawdown": -0.06885320365953895,
+            "annualized_volatility": 0.16615090502483348,
+            "turnover_fees": 985.6586267458903
+          }
+        },
+        {
+          "start": "2026-02-17",
+          "end": "2026-04-15",
+          "result": {
+            "total_return": -0.02610116157961384,
+            "final_equity": 97389.88384203862,
+            "max_drawdown": -0.08907966585085236,
+            "annualized_volatility": 0.20493882491619406,
+            "turnover_fees": 1117.3163392957347
+          }
+        },
+        {
+          "start": "2026-03-03",
+          "end": "2026-04-29",
+          "result": {
+            "total_return": -0.01714016281852848,
+            "final_equity": 98285.98371814715,
+            "max_drawdown": -0.0781070986498702,
+            "annualized_volatility": 0.2184777258640984,
+            "turnover_fees": 1204.6515746502312
+          }
+        },
+        {
+          "start": "2026-03-17",
+          "end": "2026-05-13",
+          "result": {
+            "total_return": 0.08812593720285977,
+            "final_equity": 108812.59372028598,
+            "max_drawdown": -0.0634927372880002,
+            "annualized_volatility": 0.23057223596604023,
+            "turnover_fees": 950.3208009044645
+          }
+        },
+        {
+          "start": "2026-03-31",
+          "end": "2026-05-28",
+          "result": {
+            "total_return": 0.15216373107812498,
+            "final_equity": 115216.3731078125,
+            "max_drawdown": -0.04764883138148701,
+            "annualized_volatility": 0.1839151999939025,
+            "turnover_fees": 941.5686721227933
+          }
+        },
+        {
+          "start": "2026-04-15",
+          "end": "2026-06-11",
+          "result": {
+            "total_return": -0.02173236216021668,
+            "final_equity": 97826.76378397833,
+            "max_drawdown": -0.1303437649578182,
+            "annualized_volatility": 0.22847786003633438,
+            "turnover_fees": 803.497210049189
+          }
+        },
+        {
+          "start": "2026-04-29",
+          "end": "2026-06-26",
+          "result": {
+            "total_return": -0.04093333468672844,
+            "final_equity": 95906.66653132715,
+            "max_drawdown": -0.1307694619515164,
+            "annualized_volatility": 0.24685163369088664,
+            "turnover_fees": 847.9801951906758
+          }
+        },
+        {
+          "start": "2026-05-13",
+          "end": "2026-07-13",
+          "result": {
+            "total_return": -0.12436594804831747,
+            "final_equity": 87563.40519516825,
+            "max_drawdown": -0.15938558423282834,
+            "annualized_volatility": 0.2709170721328439,
+            "turnover_fees": 911.7181511809888
+          }
+        },
+        {
+          "start": "2026-05-28",
+          "end": "2026-07-27",
+          "result": {
+            "total_return": -0.09831980475901769,
+            "final_equity": 90168.01952409823,
+            "max_drawdown": -0.13933833136934348,
+            "annualized_volatility": 0.2661211686557816,
+            "turnover_fees": 795.6835509626052
+          }
+        },
+        {
+          "start": "2026-06-11",
+          "end": "2026-08-10",
+          "result": {
+            "total_return": 0.005481077077878815,
+            "final_equity": 100548.10770778787,
+            "max_drawdown": -0.08400927275528114,
+            "annualized_volatility": 0.2501252725394602,
+            "turnover_fees": 831.4045836611713
+          }
+        },
+        {
+          "start": "2026-06-26",
+          "end": "2026-08-24",
+          "result": {
+            "total_return": -0.0008826055321535797,
+            "final_equity": 99911.73944678465,
+            "max_drawdown": -0.06251399045769179,
+            "annualized_volatility": 0.22522115003417223,
+            "turnover_fees": 740.4981602220525
+          }
+        },
+        {
+          "start": "2026-07-13",
+          "end": "2026-09-08",
+          "result": {
+            "total_return": 0.0023770805725975563,
+            "final_equity": 100237.70805725976,
+            "max_drawdown": -0.04613197357629928,
+            "annualized_volatility": 0.1983905256306322,
+            "turnover_fees": 575.689782123775
+          }
+        },
+        {
+          "start": "2026-07-27",
+          "end": "2026-09-22",
+          "result": {
+            "total_return": 0.08296110251685596,
+            "final_equity": 108296.11025168559,
+            "max_drawdown": -0.034070944752297994,
+            "annualized_volatility": 0.22842398120867424,
+            "turnover_fees": 641.8305001145451
+          }
+        },
+        {
+          "start": "2026-08-10",
+          "end": "2026-10-06",
+          "result": {
+            "total_return": 0.05720056024897602,
+            "final_equity": 105720.05602489761,
+            "max_drawdown": -0.03941505161216452,
+            "annualized_volatility": 0.21211084330505478,
+            "turnover_fees": 853.572902796091
+          }
+        },
+        {
+          "start": "2026-08-24",
+          "end": "2026-10-20",
+          "result": {
+            "total_return": 0.04017532407478974,
+            "final_equity": 104017.53240747897,
+            "max_drawdown": -0.04829569220768071,
+            "annualized_volatility": 0.2247133173580968,
+            "turnover_fees": 976.8877951238381
+          }
+        },
+        {
+          "start": "2026-09-08",
+          "end": "2026-11-03",
+          "result": {
+            "total_return": 0.041701123271933094,
+            "final_equity": 104170.1123271933,
+            "max_drawdown": -0.048296634627743695,
+            "annualized_volatility": 0.19227429211263025,
+            "turnover_fees": 834.7220176518664
+          }
+        },
+        {
+          "start": "2026-09-22",
+          "end": "2026-11-17",
+          "result": {
+            "total_return": -0.08387476054118626,
+            "final_equity": 91612.52394588137,
+            "max_drawdown": -0.08859694748446723,
+            "annualized_volatility": 0.17126679217969948,
+            "turnover_fees": 968.6560190511201
+          }
+        }
+      ]
+    },
+    "momentum": {
+      "label": "20日动量",
+      "full_period": {
+        "total_return": -0.056519565879321276,
+        "final_equity": 94348.04341206787,
+        "max_drawdown": -0.15938558423282823,
+        "annualized_volatility": 0.21516390118638748,
+        "turnover_fees": 4389.984584517108
+      },
+      "windows": [
+        {
+          "start": "2026-01-02",
+          "end": "2026-03-03",
+          "result": {
+            "total_return": 0.0246688697057309,
+            "final_equity": 102466.88697057309,
+            "max_drawdown": -0.03636418495350113,
+            "annualized_volatility": 0.15600239671400784,
+            "turnover_fees": 536.4669457826084
+          }
+        },
+        {
+          "start": "2026-01-16",
+          "end": "2026-03-17",
+          "result": {
+            "total_return": -0.009443427741198995,
+            "final_equity": 99055.6572258801,
+            "max_drawdown": -0.060596120754145555,
+            "annualized_volatility": 0.15582190040855556,
+            "turnover_fees": 778.045024774634
+          }
+        },
+        {
+          "start": "2026-02-02",
+          "end": "2026-03-31",
+          "result": {
+            "total_return": -0.007725696700754514,
+            "final_equity": 99227.43032992455,
+            "max_drawdown": -0.06885320365953929,
+            "annualized_volatility": 0.17271365249545625,
+            "turnover_fees": 936.0829561382379
+          }
+        },
+        {
+          "start": "2026-02-17",
+          "end": "2026-04-15",
+          "result": {
+            "total_return": -0.02768806233119625,
+            "final_equity": 97231.19376688037,
+            "max_drawdown": -0.08907966585085236,
+            "annualized_volatility": 0.20462162721223118,
+            "turnover_fees": 1046.0289717501764
+          }
+        },
+        {
+          "start": "2026-03-03",
+          "end": "2026-04-29",
+          "result": {
+            "total_return": -0.03230022528184551,
+            "final_equity": 96769.97747181545,
+            "max_drawdown": -0.08487486242569342,
+            "annualized_volatility": 0.21806697231043903,
+            "turnover_fees": 1150.2268000262154
+          }
+        },
+        {
+          "start": "2026-03-17",
+          "end": "2026-05-13",
+          "result": {
+            "total_return": 0.08818779385139464,
+            "final_equity": 108818.77938513945,
+            "max_drawdown": -0.0634927372880002,
+            "annualized_volatility": 0.23054760154141732,
+            "turnover_fees": 881.7230487873248
+          }
+        },
+        {
+          "start": "2026-03-31",
+          "end": "2026-05-28",
+          "result": {
+            "total_return": 0.08724338872251503,
+            "final_equity": 108724.33887225151,
+            "max_drawdown": -0.05350172418585886,
+            "annualized_volatility": 0.2292031149758711,
+            "turnover_fees": 805.507123686362
+          }
+        },
+        {
+          "start": "2026-04-15",
+          "end": "2026-06-11",
+          "result": {
+            "total_return": -0.02592528045243092,
+            "final_equity": 97407.47195475691,
+            "max_drawdown": -0.1303437649578183,
+            "annualized_volatility": 0.22825338937978887,
+            "turnover_fees": 763.68272880308
+          }
+        },
+        {
+          "start": "2026-04-29",
+          "end": "2026-06-26",
+          "result": {
+            "total_return": -0.02131353304154948,
+            "final_equity": 97868.64669584505,
+            "max_drawdown": -0.13076946195151729,
+            "annualized_volatility": 0.25225586193526395,
+            "turnover_fees": 796.1504137122057
+          }
+        },
+        {
+          "start": "2026-05-13",
+          "end": "2026-07-13",
+          "result": {
+            "total_return": -0.11780453275656155,
+            "final_equity": 88219.54672434385,
+            "max_drawdown": -0.15938558423282911,
+            "annualized_volatility": 0.2728021861533394,
+            "turnover_fees": 848.6395197304224
+          }
+        },
+        {
+          "start": "2026-05-28",
+          "end": "2026-07-27",
+          "result": {
+            "total_return": -0.10607320872717552,
+            "final_equity": 89392.67912728245,
+            "max_drawdown": -0.1467390235793109,
+            "annualized_volatility": 0.2675362612523233,
+            "turnover_fees": 753.6708689987596
+          }
+        },
+        {
+          "start": "2026-06-11",
+          "end": "2026-08-10",
+          "result": {
+            "total_return": 0.02687576438784678,
+            "final_equity": 102687.57643878467,
+            "max_drawdown": -0.08400927275528158,
+            "annualized_volatility": 0.256270164829632,
+            "turnover_fees": 756.1738844576636
+          }
+        },
+        {
+          "start": "2026-06-26",
+          "end": "2026-08-24",
+          "result": {
+            "total_return": -0.015590086944818338,
+            "final_equity": 98440.99130551817,
+            "max_drawdown": -0.06251399045769201,
+            "annualized_volatility": 0.221682324920291,
+            "turnover_fees": 640.0929503134944
+          }
+        },
+        {
+          "start": "2026-07-13",
+          "end": "2026-09-08",
+          "result": {
+            "total_return": 0.004237331009824263,
+            "final_equity": 100423.73310098243,
+            "max_drawdown": -0.04613197357629961,
+            "annualized_volatility": 0.1987854422280477,
+            "turnover_fees": 506.7338440953791
+          }
+        },
+        {
+          "start": "2026-07-27",
+          "end": "2026-09-22",
+          "result": {
+            "total_return": 0.07987709819246547,
+            "final_equity": 107987.70981924655,
+            "max_drawdown": -0.034070944752297994,
+            "annualized_volatility": 0.2284356654907301,
+            "turnover_fees": 570.4159449592632
+          }
+        },
+        {
+          "start": "2026-08-10",
+          "end": "2026-10-06",
+          "result": {
+            "total_return": 0.05431577041255964,
+            "final_equity": 105431.57704125597,
+            "max_drawdown": -0.03941505161216463,
+            "annualized_volatility": 0.2127788434376408,
+            "turnover_fees": 782.3061964758383
+          }
+        },
+        {
+          "start": "2026-08-24",
+          "end": "2026-10-20",
+          "result": {
+            "total_return": 0.04236233192190375,
+            "final_equity": 104236.23319219038,
+            "max_drawdown": -0.04829569220768182,
+            "annualized_volatility": 0.22476014782978712,
+            "turnover_fees": 908.919742079351
+          }
+        },
+        {
+          "start": "2026-09-08",
+          "end": "2026-11-03",
+          "result": {
+            "total_return": 0.05805550708403717,
+            "final_equity": 105805.55070840372,
+            "max_drawdown": -0.048296634627743584,
+            "annualized_volatility": 0.19675024250110607,
+            "turnover_fees": 811.1553037212593
+          }
+        },
+        {
+          "start": "2026-09-22",
+          "end": "2026-11-17",
+          "result": {
+            "total_return": -0.08258847616005205,
+            "final_equity": 91741.15238399479,
+            "max_drawdown": -0.08859694748446789,
+            "annualized_volatility": 0.1711083046766965,
+            "turnover_fees": 933.7932972124997
+          }
+        }
+      ]
+    },
+    "reversion": {
+      "label": "5日反转",
+      "full_period": {
+        "total_return": 0.13972400260491336,
+        "final_equity": 113972.40026049134,
+        "max_drawdown": -0.1939346439779963,
+        "annualized_volatility": 0.31533455914761754,
+        "turnover_fees": 8138.977071396889
+      },
+      "windows": [
+        {
+          "start": "2026-01-02",
+          "end": "2026-03-03",
+          "result": {
+            "total_return": -0.025778134932761265,
+            "final_equity": 97422.18650672387,
+            "max_drawdown": -0.08810467399310185,
+            "annualized_volatility": 0.21451581025831848,
+            "turnover_fees": 1466.1473051433697
+          }
+        },
+        {
+          "start": "2026-01-16",
+          "end": "2026-03-17",
+          "result": {
+            "total_return": -0.00977720139947702,
+            "final_equity": 99022.2798600523,
+            "max_drawdown": -0.08810467399310207,
+            "annualized_volatility": 0.21094119766560318,
+            "turnover_fees": 1556.2934952055534
+          }
+        },
+        {
+          "start": "2026-02-02",
+          "end": "2026-03-31",
+          "result": {
+            "total_return": -0.08320871102845295,
+            "final_equity": 91679.1288971547,
+            "max_drawdown": -0.13683479859269065,
+            "annualized_volatility": 0.27793771385529104,
+            "turnover_fees": 1281.359877707757
+          }
+        },
+        {
+          "start": "2026-02-17",
+          "end": "2026-04-15",
+          "result": {
+            "total_return": -0.011359282202934584,
+            "final_equity": 98864.07177970654,
+            "max_drawdown": -0.12665746526717414,
+            "annualized_volatility": 0.24982982833088704,
+            "turnover_fees": 1343.147534187066
+          }
+        },
+        {
+          "start": "2026-03-03",
+          "end": "2026-04-29",
+          "result": {
+            "total_return": -0.02435625049846324,
+            "final_equity": 97564.37495015368,
+            "max_drawdown": -0.1266574652671738,
+            "annualized_volatility": 0.265134467957736,
+            "turnover_fees": 1310.8557905635503
+          }
+        },
+        {
+          "start": "2026-03-17",
+          "end": "2026-05-13",
+          "result": {
+            "total_return": 0.02906532345955415,
+            "final_equity": 102906.53234595542,
+            "max_drawdown": -0.10912490376971162,
+            "annualized_volatility": 0.2664936331980153,
+            "turnover_fees": 1317.8730148202128
+          }
+        },
+        {
+          "start": "2026-03-31",
+          "end": "2026-05-28",
+          "result": {
+            "total_return": 0.0830578002673672,
+            "final_equity": 108305.78002673673,
+            "max_drawdown": -0.03622903496962182,
+            "annualized_volatility": 0.17761021226126913,
+            "turnover_fees": 1480.413573387907
+          }
+        },
+        {
+          "start": "2026-04-15",
+          "end": "2026-06-11",
+          "result": {
+            "total_return": 0.037585610040312245,
+            "final_equity": 103758.56100403123,
+            "max_drawdown": -0.051386216384297856,
+            "annualized_volatility": 0.2123049322475541,
+            "turnover_fees": 1372.2213308247217
+          }
+        },
+        {
+          "start": "2026-04-29",
+          "end": "2026-06-26",
+          "result": {
+            "total_return": 0.02164102879862395,
+            "final_equity": 102164.10287986239,
+            "max_drawdown": -0.06575582250991563,
+            "annualized_volatility": 0.21921229860564737,
+            "turnover_fees": 1212.903805726458
+          }
+        },
+        {
+          "start": "2026-05-13",
+          "end": "2026-07-13",
+          "result": {
+            "total_return": 0.05792449501013808,
+            "final_equity": 105792.4495010138,
+            "max_drawdown": -0.06575582250991574,
+            "annualized_volatility": 0.24470133171056904,
+            "turnover_fees": 1326.0387780515173
+          }
+        },
+        {
+          "start": "2026-05-28",
+          "end": "2026-07-27",
+          "result": {
+            "total_return": -0.028638043973236327,
+            "final_equity": 97136.19560267637,
+            "max_drawdown": -0.13368460796076587,
+            "annualized_volatility": 0.3294864365726648,
+            "turnover_fees": 1572.4635874762787
+          }
+        },
+        {
+          "start": "2026-06-11",
+          "end": "2026-08-10",
+          "result": {
+            "total_return": 0.09947628790656426,
+            "final_equity": 109947.62879065642,
+            "max_drawdown": -0.1524244882586573,
+            "annualized_volatility": 0.33264318502265594,
+            "turnover_fees": 1628.875700662055
+          }
+        },
+        {
+          "start": "2026-06-26",
+          "end": "2026-08-24",
+          "result": {
+            "total_return": 0.04368827030627731,
+            "final_equity": 104368.82703062773,
+            "max_drawdown": -0.15242448825865784,
+            "annualized_volatility": 0.32441592688730614,
+            "turnover_fees": 1590.9887120577619
+          }
+        },
+        {
+          "start": "2026-07-13",
+          "end": "2026-09-08",
+          "result": {
+            "total_return": 0.04101179586049364,
+            "final_equity": 104101.17958604937,
+            "max_drawdown": -0.15242448825865673,
+            "annualized_volatility": 0.31532535729634076,
+            "turnover_fees": 1363.2886450785957
+          }
+        },
+        {
+          "start": "2026-07-27",
+          "end": "2026-09-22",
+          "result": {
+            "total_return": 0.17734059400010893,
+            "final_equity": 117734.05940001088,
+            "max_drawdown": -0.058467860048546205,
+            "annualized_volatility": 0.21791348964411097,
+            "turnover_fees": 1536.2357371227888
+          }
+        },
+        {
+          "start": "2026-08-10",
+          "end": "2026-10-06",
+          "result": {
+            "total_return": 0.11758021679913111,
+            "final_equity": 111758.0216799131,
+            "max_drawdown": -0.05846786004854543,
+            "annualized_volatility": 0.17774429932996244,
+            "turnover_fees": 1475.610009940812
+          }
+        },
+        {
+          "start": "2026-08-24",
+          "end": "2026-10-20",
+          "result": {
+            "total_return": 0.15134470783652043,
+            "final_equity": 115134.47078365204,
+            "max_drawdown": -0.05392012961600934,
+            "annualized_volatility": 0.18986869859068273,
+            "turnover_fees": 1873.265161909014
+          }
+        },
+        {
+          "start": "2026-09-08",
+          "end": "2026-11-03",
+          "result": {
+            "total_return": 0.008818562167723476,
+            "final_equity": 100881.85621677236,
+            "max_drawdown": -0.090089686465193,
+            "annualized_volatility": 0.20063158079540352,
+            "turnover_fees": 1678.2091285003214
+          }
+        },
+        {
+          "start": "2026-09-22",
+          "end": "2026-11-17",
+          "result": {
+            "total_return": -0.07121402397653964,
+            "final_equity": 92878.59760234604,
+            "max_drawdown": -0.11633578807885425,
+            "annualized_volatility": 0.24996974844043113,
+            "turnover_fees": 1363.102660624285
+          }
+        }
+      ]
+    },
+    "random": {
+      "label": "随机选股",
+      "full_period": {
+        "total_return": 0.08400473275779041,
+        "final_equity": 108400.47327577903,
+        "max_drawdown": -0.22249965477430267,
+        "annualized_volatility": 0.2709508980107572,
+        "turnover_fees": 15921.769117590442
+      },
+      "windows": [
+        {
+          "start": "2026-01-02",
+          "end": "2026-03-03",
+          "result": {
+            "total_return": 0.003766080966475016,
+            "final_equity": 100376.6080966475,
+            "max_drawdown": -0.08530241232303248,
+            "annualized_volatility": 0.22297208584904915,
+            "turnover_fees": 2877.062097270535
+          }
+        },
+        {
+          "start": "2026-01-16",
+          "end": "2026-03-17",
+          "result": {
+            "total_return": -0.021614757309281418,
+            "final_equity": 97838.52426907186,
+            "max_drawdown": -0.1088722050907085,
+            "annualized_volatility": 0.22561783911523375,
+            "turnover_fees": 2788.2171136968336
+          }
+        },
+        {
+          "start": "2026-02-02",
+          "end": "2026-03-31",
+          "result": {
+            "total_return": -0.16909077611296208,
+            "final_equity": 83090.9223887038,
+            "max_drawdown": -0.1965989538720233,
+            "annualized_volatility": 0.23996207509467912,
+            "turnover_fees": 2517.039589228535
+          }
+        },
+        {
+          "start": "2026-02-17",
+          "end": "2026-04-15",
+          "result": {
+            "total_return": -0.04091217765502664,
+            "final_equity": 95908.78223449734,
+            "max_drawdown": -0.15392137440738374,
+            "annualized_volatility": 0.25811364663500497,
+            "turnover_fees": 2685.2814676342045
+          }
+        },
+        {
+          "start": "2026-03-03",
+          "end": "2026-04-29",
+          "result": {
+            "total_return": -0.009073877776347827,
+            "final_equity": 99092.61222236522,
+            "max_drawdown": -0.13087815125367608,
+            "annualized_volatility": 0.2523040978061066,
+            "turnover_fees": 2545.2198958731055
+          }
+        },
+        {
+          "start": "2026-03-17",
+          "end": "2026-05-13",
+          "result": {
+            "total_return": 0.05064523902175977,
+            "final_equity": 105064.52390217598,
+            "max_drawdown": -0.10356032401615778,
+            "annualized_volatility": 0.2486342917812675,
+            "turnover_fees": 2745.8978184499697
+          }
+        },
+        {
+          "start": "2026-03-31",
+          "end": "2026-05-28",
+          "result": {
+            "total_return": 0.10547068602134435,
+            "final_equity": 110547.06860213443,
+            "max_drawdown": -0.03752550615487149,
+            "annualized_volatility": 0.18755871675232516,
+            "turnover_fees": 2820.099466303084
+          }
+        },
+        {
+          "start": "2026-04-15",
+          "end": "2026-06-11",
+          "result": {
+            "total_return": -0.06397244875175023,
+            "final_equity": 93602.75512482498,
+            "max_drawdown": -0.12142624034579874,
+            "annualized_volatility": 0.1911754326325583,
+            "turnover_fees": 2640.741192590011
+          }
+        },
+        {
+          "start": "2026-04-29",
+          "end": "2026-06-26",
+          "result": {
+            "total_return": -0.1275903043380444,
+            "final_equity": 87240.96956619556,
+            "max_drawdown": -0.18558755606763777,
+            "annualized_volatility": 0.2274595505120224,
+            "turnover_fees": 2541.2223169966146
+          }
+        },
+        {
+          "start": "2026-05-13",
+          "end": "2026-07-13",
+          "result": {
+            "total_return": -0.06391611015604326,
+            "final_equity": 93608.38898439567,
+            "max_drawdown": -0.18558755606763888,
+            "annualized_volatility": 0.2614230886781874,
+            "turnover_fees": 2445.424841857442
+          }
+        },
+        {
+          "start": "2026-05-28",
+          "end": "2026-07-27",
+          "result": {
+            "total_return": -0.08567480809811878,
+            "final_equity": 91432.51919018812,
+            "max_drawdown": -0.16397245932785254,
+            "annualized_volatility": 0.3092883889908364,
+            "turnover_fees": 2575.9976127929735
+          }
+        },
+        {
+          "start": "2026-06-11",
+          "end": "2026-08-10",
+          "result": {
+            "total_return": 0.13825077187293577,
+            "final_equity": 113825.07718729357,
+            "max_drawdown": -0.09429294474381766,
+            "annualized_volatility": 0.3354589599678592,
+            "turnover_fees": 2773.7169037922195
+          }
+        },
+        {
+          "start": "2026-06-26",
+          "end": "2026-08-24",
+          "result": {
+            "total_return": 0.2431039702084521,
+            "final_equity": 124310.39702084521,
+            "max_drawdown": -0.08419166539959233,
+            "annualized_volatility": 0.30769112196891846,
+            "turnover_fees": 3169.0645921179457
+          }
+        },
+        {
+          "start": "2026-07-13",
+          "end": "2026-09-08",
+          "result": {
+            "total_return": 0.07507751163560528,
+            "final_equity": 107507.75116356053,
+            "max_drawdown": -0.08419166539959244,
+            "annualized_volatility": 0.2869193128589323,
+            "turnover_fees": 2933.087727753023
+          }
+        },
+        {
+          "start": "2026-07-27",
+          "end": "2026-09-22",
+          "result": {
+            "total_return": 0.13513392056479123,
+            "final_equity": 113513.39205647913,
+            "max_drawdown": -0.05471626199572577,
+            "annualized_volatility": 0.23105080421321042,
+            "turnover_fees": 3223.29268772737
+          }
+        },
+        {
+          "start": "2026-08-10",
+          "end": "2026-10-06",
+          "result": {
+            "total_return": 0.01733193001109723,
+            "final_equity": 101733.19300110971,
+            "max_drawdown": -0.054716261995726434,
+            "annualized_volatility": 0.14890781762512867,
+            "turnover_fees": 2936.0457002745484
+          }
+        },
+        {
+          "start": "2026-08-24",
+          "end": "2026-10-20",
+          "result": {
+            "total_return": -0.006389189381970972,
+            "final_equity": 99361.0810618029,
+            "max_drawdown": -0.05471626199572588,
+            "annualized_volatility": 0.1371855914395013,
+            "turnover_fees": 2845.7842386420034
+          }
+        },
+        {
+          "start": "2026-09-08",
+          "end": "2026-11-03",
+          "result": {
+            "total_return": 0.0509379930789311,
+            "final_equity": 105093.79930789312,
+            "max_drawdown": -0.02410698986683335,
+            "annualized_volatility": 0.14362323298548282,
+            "turnover_fees": 3052.2206698672017
+          }
+        },
+        {
+          "start": "2026-09-22",
+          "end": "2026-11-17",
+          "result": {
+            "total_return": 0.012207917508451738,
+            "final_equity": 101220.79175084518,
+            "max_drawdown": -0.05002389332238022,
+            "annualized_volatility": 0.18724028350628633,
+            "turnover_fees": 3075.8684413619235
+          }
+        }
+      ]
+    }
+  },
+  "comparisons": {
+    "buyhold": {
+      "fly_win_rate": 0.6842105263157895,
+      "median_return_difference": 0.015867016099797904,
+      "mean_return_difference": 0.01230758940886393,
+      "windows": 19
+    },
+    "momentum": {
+      "fly_win_rate": 0.5789473684210527,
+      "median_return_difference": 0.009305600808041992,
+      "mean_return_difference": 0.013097155989885853,
+      "windows": 19
+    },
+    "reversion": {
+      "fly_win_rate": 0.3684210526315789,
+      "median_return_difference": -0.03754032255155981,
+      "mean_return_difference": -0.018209776604338108,
+      "windows": 19
+    },
+    "random": {
+      "fly_win_rate": 0.5263157894736842,
+      "median_return_difference": 0.0006338204165545758,
+      "mean_return_difference": 0.0012908272446435659,
+      "windows": 19
+    },
+    "noisy_momentum_players": {
+      "fly_win_rate": 0.855,
+      "player_median_return": -0.08639962664998657,
+      "player_mean_return": -0.0801776544601781,
+      "note": "200 deterministic heuristic proxies, not real human participants."
+    }
+  },
+  "non_overlapping_comparisons": {
+    "buyhold": {
+      "fly_win_rate": 0.6,
+      "median_return_difference": 0.038343201745714706,
+      "windows": 5
+    },
+    "momentum": {
+      "fly_win_rate": 0.6,
+      "median_return_difference": 0.05267066279512611,
+      "windows": 5
+    },
+    "reversion": {
+      "fly_win_rate": 0.4,
+      "median_return_difference": -0.05631171311949057,
+      "windows": 5
+    },
+    "random": {
+      "fly_win_rate": 0.8,
+      "median_return_difference": 0.03027691670353405,
+      "windows": 5
+    }
+  },
+  "integrity_checks": {
+    "future_price_perturbation_does_not_change_past_features": true,
+    "equity_curve_finite_and_positive": true,
+    "weights_sum_at_most_one": true,
+    "fees_non_negative": true,
+    "fees_reduce_or_preserve_equity": true,
+    "same_initial_capital_for_all_strategies": 100000.0
+  },
+  "action_distribution": {
+    "sell": 0.3414715305313699,
+    "hold": 0.3015641548650966,
+    "buy": 0.35696431460353356
+  }
+}
