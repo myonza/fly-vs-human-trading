@@ -1,0 +1,138 @@
+{
+  "metadata": {
+    "generated_at": "2026-11-26T14:32:09.421700+00:00",
+    "data_source": "Yahoo Finance public chart API",
+    "symbols": [
+      "AAPL",
+      "MSFT",
+      "NVDA",
+      "AMZN",
+      "GOOGL",
+      "META",
+      "TSLA",
+      "JPM",
+      "XOM",
+      "WMT"
+    ],
+    "initial_capital": 100000.0,
+    "fee_rate_one_way": 0.001,
+    "top_k": 3,
+    "training_start": "2024-03-28",
+    "training_end": "2025-12-31",
+    "validation_start": "2025-07-01",
+    "validation_end": "2025-12-31",
+    "test_start": "2026-01-02",
+    "test_end": "2026-11-25",
+    "training_rows": 4420,
+    "test_days": 227,
+    "window_length": 40,
+    "window_step": 10,
+    "best_epochs_from_validation": 40,
+    "best_policy_from_validation": {
+      "rebalance_every": 3,
+      "score_threshold": 0.0,
+      "validation_total_return": 0.35987863215162075
+    },
+    "future_data_leakage": false,
+    "model_scope": "Compact neural trading agent for game-economy validation; not a full Drosophila connectome simulation."
+  },
+  "comparisons": {
+    "buyhold": {
+      "fly_win_rate": 0.6842105263157895,
+      "median_return_difference": 0.015867016099797904,
+      "mean_return_difference": 0.01230758940886393,
+      "windows": 19
+    },
+    "momentum": {
+      "fly_win_rate": 0.5789473684210527,
+      "median_return_difference": 0.009305600808041992,
+      "mean_return_difference": 0.013097155989885853,
+      "windows": 19
+    },
+    "reversion": {
+      "fly_win_rate": 0.3684210526315789,
+      "median_return_difference": -0.03754032255155981,
+      "mean_return_difference": -0.018209776604338108,
+      "windows": 19
+    },
+    "random": {
+      "fly_win_rate": 0.5263157894736842,
+      "median_return_difference": 0.0006338204165545758,
+      "mean_return_difference": 0.0012908272446435659,
+      "windows": 19
+    },
+    "noisy_momentum_players": {
+      "fly_win_rate": 0.855,
+      "player_median_return": -0.08639962664998657,
+      "player_mean_return": -0.0801776544601781,
+      "note": "200 deterministic heuristic proxies, not real human participants."
+    }
+  },
+  "non_overlapping_comparisons": {
+    "buyhold": {
+      "fly_win_rate": 0.6,
+      "median_return_difference": 0.038343201745714706,
+      "windows": 5
+    },
+    "momentum": {
+      "fly_win_rate": 0.6,
+      "median_return_difference": 0.05267066279512611,
+      "windows": 5
+    },
+    "reversion": {
+      "fly_win_rate": 0.4,
+      "median_return_difference": -0.05631171311949057,
+      "windows": 5
+    },
+    "random": {
+      "fly_win_rate": 0.8,
+      "median_return_difference": 0.03027691670353405,
+      "windows": 5
+    }
+  },
+  "integrity_checks": {
+    "future_price_perturbation_does_not_change_past_features": true,
+    "equity_curve_finite_and_positive": true,
+    "weights_sum_at_most_one": true,
+    "fees_non_negative": true,
+    "fees_reduce_or_preserve_equity": true,
+    "same_initial_capital_for_all_strategies": 100000.0
+  },
+  "full_period": {
+    "fly": {
+      "total_return": 0.010634009437831882,
+      "final_equity": 101063.4009437832,
+      "max_drawdown": -0.21033024421223478,
+      "annualized_volatility": 0.2778829056379848,
+      "turnover_fees": 4788.371318575018
+    },
+    "buyhold": {
+      "total_return": -0.06098828099448028,
+      "final_equity": 93901.17190055197,
+      "max_drawdown": -0.15938558423282834,
+      "annualized_volatility": 0.21485104173498684,
+      "turnover_fees": 4439.365776589796
+    },
+    "momentum": {
+      "total_return": -0.056519565879321276,
+      "final_equity": 94348.04341206787,
+      "max_drawdown": -0.15938558423282823,
+      "annualized_volatility": 0.21516390118638748,
+      "turnover_fees": 4389.984584517108
+    },
+    "reversion": {
+      "total_return": 0.13972400260491336,
+      "final_equity": 113972.40026049134,
+      "max_drawdown": -0.1939346439779963,
+      "annualized_volatility": 0.31533455914761754,
+      "turnover_fees": 8138.977071396889
+    },
+    "random": {
+      "total_return": 0.08400473275779041,
+      "final_equity": 108400.47327577903,
+      "max_drawdown": -0.22249965477430267,
+      "annualized_volatility": 0.2709508980107572,
+      "turnover_fees": 15921.769117590442
+    }
+  }
+}
