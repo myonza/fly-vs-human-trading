@@ -15,4 +15,3 @@ task12-backup/
 # Market data cache: rebuildable with scripts/fetch_*.py.
 # The app does not read it. Build and training scripts do.
 data/markets/
-.kiro/specs/*/tasks.meta.json

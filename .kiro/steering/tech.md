@@ -4,8 +4,8 @@
 
 ## 技术栈
 
-- 前端：静态 HTML、CSS 与原生 ES Modules。无运行时依赖，无构建步骤。入口是根目录的 `index.html`，它加载 `src/main.js`。
-- 数据：`data/` 下的 JSON，由前端用 `fetch` 读取。页面必须通过 HTTP 访问，不能直接用 `file://` 打开。
+- 前端：静态 HTML、CSS 与原生 ES Modules。无运行时依赖，日常开发无构建步骤。入口是根目录的 `index.html`，它加载 `src/main.js`。
+- 数据：`data/` 下的 JSON，由前端用 `fetch` 读取。源码模式须通过 HTTP 访问；如需直接用 `file://` 离线打开，可运行 `npm run build:standalone` 生成单文件自包含 HTML。
 - 离线数据与训练：Python 3 标准库，训练与部分测试需要 numpy。A 股抓取脚本需要 akshare 和网络。
 - 前端测试：Node 内置 `node --test`，`npm test` 运行 `tests/**/*.test.js`。不引入测试框架。
 - Python 测试：`scripts/test_*.py`，使用标准 `assert`，不引入额外框架。训练脚本的输出也是 JS 引擎的对照依据，因此 Node 是必需的。

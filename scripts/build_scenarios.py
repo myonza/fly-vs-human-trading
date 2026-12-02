@@ -221,6 +221,7 @@ def build_scenario(scenario, snapshots, calendar, bench_windows, bench_close, ma
     }
     note = scenario_note(scenario, snapshot, dq, pool_meta) + scenario.get("note_extra", "")
     ret = (bench_close[timeline["season_end"]] / bench_close[timeline["season_start"]] - 1) * 100
+    stock_names = (read_json(SCENARIO_DIR.parent / "stock_names.json") or {}).get("US", {})
 
     payload = {
         "id": sid,
@@ -232,6 +233,7 @@ def build_scenario(scenario, snapshots, calendar, bench_windows, bench_close, ma
         "dates": dates,
         "pool": pool,
         "pool_meta": pool_meta,
+        "names": {symbol: stock_names.get(symbol, symbol) for symbol in pool},
         "membership_snapshot_date": snapshot,
         "membership_at_start": symbols,
         "series": series,

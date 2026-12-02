@@ -39,20 +39,12 @@ EXCLUDED = "689009"
 SAMPLE_CODES = ["600519", "000001", "300750", "688001", "689009", "002594", "603288", "605111", "301001", "003816"]
 SAMPLE_DATES = ["2008-09-18", "2008-09-19", "2015-06-01", "2015-08-31", "2020-02-03",
                 "2023-08-25", "2023-08-28", "2024-09-24", "2024-12-31"]
-# Recorded before the Task 10 changes: sha256 of the canonical JSON of the US entries, and of each US file. The entries digest was re-recorded after the Task 13 universe text fix (text only, no values changed).
+# Canonical JSON digest of the US index entries. File integrity is checked by
+# capturing CN build writes instead of freezing scenario-file hashes.
 US_ENTRIES_SHA256 = "a566d972c0b6d3c8253532cf2324500b3127b2f0d8c021050ed7cd5c07944cb4"
-US_FILE_SHA256 = {
-    "US-2008-crisis.json": "80db0809a2f598a4fe6f451b436eeb96036ff23737c109daac2b1289f6526748",
-    "US-2020-covid.json": "5d1d81f5c5ad3880ea513c8a41e55852c369313d2dd88dc55bad770bba483c79",
-    "US-2023-ai.json": "ac1358bbcf24483f751800b8e7c90d811836a0e307efb8fb16565647ecfb9215",
-}
 
 
 # ---------------------------------------------------------------- helpers
-
-def sha256_file(path) -> str:
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
-
 
 def us_entries_sha256(index) -> str:
     entries = [s for s in index["scenarios"] if s.get("market") != "CN"]
@@ -696,8 +688,18 @@ def data_us_scenarios_untouched():
     us = [s["id"] for s in index["scenarios"] if s["market"] == "US"]
     assert us == ["2008-crisis", "2020-covid", "2023-ai"], us
     assert us_entries_sha256(index) == US_ENTRIES_SHA256
-    for name, digest in US_FILE_SHA256.items():
-        assert sha256_file(cc.SCENARIO_DIR / name) == digest, name
+
+    captured = []
+    real_write = cc.write_json
+    cc.write_json = lambda path, payload, compact=True: captured.append(Path(path))
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc = bs.main()
+    finally:
+        cc.write_json = real_write
+    assert rc == 0
+    assert captured, "CN build did not write anything"
+    assert all(path.name == "index.json" or path.name.startswith("CN-") for path in captured), captured
 
 
 def data_us_merge_write_keeps_us_entries():

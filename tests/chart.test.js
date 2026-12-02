@@ -4,8 +4,8 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { createLevelGame } from '../src/app-state.js';
-import { neuralDotsSvg, priceChartSvg, priceGeometry } from '../src/chart.js';
+import { CHART_LOOKBACK_DAYS, createLevelGame } from '../src/app-state.js';
+import { candlestickChartSvg, equityChartSvg, neuralDotsSvg, priceChartSvg, priceGeometry } from '../src/chart.js';
 import { computeFeatures, forward, prepareInput } from '../src/fly-model.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -31,19 +31,21 @@ function holdDays(game, n) {
   }
 }
 
-test('未来数据不渲染：图表只包含关卡起点到当前交易日的收盘价，SVG 中不出现未来日期', () => {
+test('历史 K 线包含关卡前预热行情，但不渲染未来日期', () => {
   const game = newGame();
   holdDays(game, 10);
   const today = startIndex + 10;
   const view = game.getView({ selectedSymbol: SYMBOL });
 
-  assert.equal(view.chart.points.length, 11, '起点到当日（含）共 11 个收盘价');
-  assert.equal(view.chart.points[0].date, dates[startIndex]);
+  assert.equal(view.chart.points.length, CHART_LOOKBACK_DAYS, '显示当前交易日前最近 60 个交易日');
+  assert.equal(view.chart.points[0].date, dates[today - CHART_LOOKBACK_DAYS + 1]);
   assert.equal(view.chart.points.at(-1).date, dates[today]);
 
   const svg = priceChartSvg(view.chart);
+  const candles = candlestickChartSvg(view.chart);
   for (const future of dates.slice(today + 1)) {
     assert.ok(!svg.includes(future), `SVG 不应包含未来日期 ${future}`);
+    assert.ok(!candles.includes(future), `K 线不应包含未来日期 ${future}`);
     assert.ok(!JSON.stringify(view).includes(`"${future}"`), `界面数据不应包含未来日期 ${future}`);
   }
 });
@@ -67,6 +69,7 @@ test('改动未来价格不改变当日的图表、神经点阵和股票列表',
   const b = altered.getView({ selectedSymbol: SYMBOL });
 
   assert.equal(priceChartSvg(a.chart), priceChartSvg(b.chart), '未来价格改变后，图表必须逐字相同');
+  assert.equal(candlestickChartSvg(a.chart), candlestickChartSvg(b.chart), '未来价格改变后，K 线必须逐字相同');
   assert.equal(neuralDotsSvg(a.neural), neuralDotsSvg(b.neural), '未来价格改变后，神经点阵必须逐字相同');
   assert.deepEqual(a.stocks, b.stocks);
 });
@@ -107,6 +110,47 @@ test('买卖点只标在已发生的成交上：玩家买入在锁定后的当�
   assert.ok(flyMarker, '果蝇在起点的成交应出现在对应股票的图表上');
   assert.equal(flyMarker.date, dates[startIndex]);
   assert.ok(priceChartSvg(withFly.chart).includes('class="marker fly '));
+});
+
+test('K 线包含 OHLC、成交量和买卖点，单根蜡烛也可渲染', () => {
+  const game = newGame();
+  game.chooseOrder({ symbol: SYMBOL, side: 'buy', fraction: 0.25 });
+  game.lockAndAdvance();
+  const { chart } = game.getView({ selectedSymbol: SYMBOL });
+  const svg = candlestickChartSvg(chart, { locale: 'en' });
+
+  assert.equal((svg.match(/data-candle=/g) ?? []).length, chart.points.length);
+  assert.equal((svg.match(/class="wick"/g) ?? []).length, chart.points.length);
+  assert.equal((svg.match(/class="body"/g) ?? []).length, chart.points.length);
+  assert.equal((svg.match(/class="volume /g) ?? []).length, chart.points.length);
+  assert.ok(svg.includes('class="marker player buy"'));
+  assert.ok(svg.includes('candlestick chart'));
+  assert.ok(svg.includes('data-indicator-line="ma5"'));
+  assert.ok(svg.includes('data-indicator-line="rsi14"'));
+  assert.ok(!svg.includes('data-panel="macd"'));
+  assert.ok(!svg.includes('bollinger-area'));
+
+  const all = candlestickChartSvg(chart, {
+    locale: 'en',
+    indicators: { ma: true, volume: true, rsi: true, macd: true, bollinger: true },
+  });
+  assert.ok(all.includes('data-panel="macd"'));
+  assert.ok(all.includes('data-indicator-line="macd-dif"'));
+  assert.ok(all.includes('bollinger-area'));
+
+  const noVolume = candlestickChartSvg(chart, { indicators: { ma: false, volume: false, rsi: false, macd: false, bollinger: false } });
+  assert.ok(!noVolume.includes('data-panel="volume"'));
+  assert.ok(!noVolume.includes('data-indicator-line="ma5"'));
+
+  const point = chart.points[0];
+  const single = candlestickChartSvg({ ...chart, points: [point], markers: [] });
+  assert.ok(single.includes('data-candle='));
+});
+
+test('K 线拒绝缺失或矛盾的 OHLC', () => {
+  const base = { date: dates[startIndex], open: 10, high: 12, low: 8, close: 11, volume: 100 };
+  assert.throws(() => candlestickChartSvg({ symbol: SYMBOL, points: [{ ...base, high: 9 }], markers: [] }), RangeError);
+  assert.throws(() => candlestickChartSvg({ symbol: SYMBOL, points: [{ ...base, low: 0 }], markers: [] }), RangeError);
 });
 
 test('神经点阵：第一层 32 个点、第二层 16 个点，激活值与按完整序列重算的前向结果一致', () => {
@@ -155,4 +199,30 @@ test('图表拒绝空数据和非正的收盘价', () => {
   assert.throws(() => priceGeometry([{ date: dates[startIndex], close: 0 }]), RangeError);
   const single = priceChartSvg({ symbol: SYMBOL, points: [{ date: dates[startIndex], close: 50 }], markers: [] });
   assert.ok(single.includes('class="now"'), '只有一个收盘价时仍应渲染当前点');
+});
+
+test('净值对比图支持单日与多日曲线，且不包含未来日期或受未来价格影响', () => {
+  const game = newGame();
+  const day1 = game.getView({ selectedSymbol: SYMBOL }).equityCurve;
+  assert.equal(day1.dates.length, 1);
+  const day1Svg = equityChartSvg(day1);
+  assert.ok(day1Svg.includes('data-equity-line="player"'));
+  assert.ok(day1Svg.includes('data-equity-line="fly"'));
+
+  const mutated = structuredClone(data);
+  const today = 8;
+  for (const symbol of pool) {
+    for (let i = startIndex + today + 1; i < dates.length; i++) {
+      for (const field of ['open', 'high', 'low', 'close', 'adjclose']) mutated.series[symbol][i][field] *= 2;
+    }
+  }
+  const altered = newGame(mutated);
+  holdDays(game, today);
+  holdDays(altered, today);
+  const aCurve = game.getView().equityCurve;
+  const bCurve = altered.getView().equityCurve;
+  assert.equal(aCurve.dates.length, today + 1);
+  assert.deepEqual(aCurve, bCurve);
+  assert.equal(equityChartSvg(aCurve), equityChartSvg(bCurve));
+  assert.throws(() => equityChartSvg({ dates: [], player: [], fly: [], initialCash: 100 }), RangeError);
 });

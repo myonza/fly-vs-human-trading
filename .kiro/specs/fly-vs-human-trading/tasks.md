@@ -130,7 +130,7 @@
   - Demo：先在美股玩一关，再在 A 股玩一关。
   - _Requirements: 1.1, 1.2, 1.4_
 
-- [-] 13. 交付准备
+- [x] 13. 交付准备
   - 完成 `README.md`：本地运行方法、数据来源和使用条款、模型限制。
   - 完成 `LICENSE`。
   - 完善 `.kiro/` 下的 steering 文件：`product.md`、`tech.md`、`structure.md`。

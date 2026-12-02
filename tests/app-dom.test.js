@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { LEVEL_DAYS, createLevelGame } from '../src/app-state.js';
+import { DECISION_SECONDS } from '../src/config.js';
 import { startApp } from '../src/app.js';
 import { formatSignedPct, formatUsd } from '../src/settlement.js';
 import { createDomStub, eventFor } from './helpers/dom-stub.js';
@@ -27,21 +28,29 @@ async function boot(failures) {
   return { $: stub.byId, stub, session: app.session };
 }
 
+/**
+ * 已保存问卷画像的用户进入关卡后默认自动托管。手动路径的测试在进入关卡后点击“停止自动托管”，
+ * 再验证手动下单与今日不操作。
+ */
+function stopAutoAfterEntry(ui) {
+  if (ui.$('auto-toggle').textContent === '停止自动托管') ui.$('auto-toggle').handlers.click();
+}
+
 /** 在市场选择页点击一个市场。 */
 function pickMarket(ui, market) {
   ui.$('market-list').handlers.click(eventFor({ market }));
 }
 
-/** 在交易面板确认一笔操作（或今日不操作），然后锁定。 */
+/** 在交易面板确认一笔操作（买/卖后锁定；今日不操作直接推进），然后锁定。 */
 function lockDay(ui, order) {
   if (order) {
     ui.stub.sideButtons.find((b) => b.dataset.side === order.side).handlers.click();
     ui.stub.fractionButtons.find((b) => b.dataset.fraction === String(order.fraction)).handlers.click();
     ui.$('confirm-order').handlers.click();
+    ui.$('lock-button').handlers.click();
   } else {
     ui.$('confirm-hold').handlers.click();
   }
-  ui.$('lock-button').handlers.click();
 }
 
 function assertNoFutureDates(ui) {
@@ -155,7 +164,30 @@ test('走完三关：结算数字与引擎一致，下一关可用，最后一�
   await ui.$('scenario-list').handlers.click(eventFor({ scenarioId: '2020-covid' }));
   ui.$('level-list').handlers.click(eventFor({ levelIndex: '0' }));
   assert.equal(ui.$('game').hidden, false);
+  assert.equal(ui.$('fly-companion').hidden, false);
+  assert.match(ui.$('fly-companion').className, /thinking/);
+  assert.equal(ui.$('companion-status').textContent, '托管：趋势追击', '已保存画像的首关默认自动托管');
+  stopAutoAfterEntry(ui);
+  assert.equal(ui.$('companion-status').textContent, '正在扫描 100 只股票');
   assert.match(ui.$('level-label').textContent, /第 1 关 \/ 共 3 关/);
+  assert.ok(ui.$('stock-rows').innerHTML.includes(data.names[pool[0]]), '股票列表显示公司名称');
+  assert.ok(ui.$('selected-stock').textContent.includes(`${pool[0]} — ${data.names[pool[0]]}`), '交易区显示当前标的');
+  assert.equal(ui.$('game-hud').hidden, false);
+  assert.equal(ui.$('hud-date').textContent, '2020-02-19');
+  ui.$('stock-search').value = 'AAPL';
+  ui.$('stock-search').handlers.input({});
+  assert.match(ui.$('stock-rows').innerHTML, /data-symbol="AAPL"/);
+  assert.doesNotMatch(ui.$('stock-rows').innerHTML, /data-symbol="MSFT"/);
+  ui.$('stock-search').value = '';
+  ui.$('stock-search').handlers.input({});
+  assert.match(ui.$('chart-body').innerHTML, /candlestick-chart/, '图表渲染为 K 线');
+  assert.match(ui.$('chart-body').innerHTML, /data-indicator-line="ma5"/, '默认显示 MA5');
+  assert.match(ui.$('chart-body').innerHTML, /data-panel="rsi"/, '默认显示 RSI');
+  assert.equal(ui.stub.indicatorButtons.find((button) => button.dataset.indicator === 'macd').attributes['aria-pressed'], 'false');
+  ui.$('indicator-controls').handlers.click(eventFor({ indicator: 'macd' }));
+  assert.match(ui.$('chart-body').innerHTML, /data-panel="macd"/, '可打开 MACD');
+  assert.equal(ui.stub.indicatorButtons.find((button) => button.dataset.indicator === 'macd').attributes['aria-pressed'], 'true');
+  assert.match(ui.$('detail-body').innerHTML, /history-table/, '选中股票显示最近行情表');
   assert.equal(ui.$('finish').hidden, true);
 
   // 第 1 关：第 1 天买入 pool[0] 的 25%，之后每天今日不操作。与界面默认值一致。
@@ -173,13 +205,16 @@ test('走完三关：结算数字与引擎一致，下一关可用，最后一�
     lockDay(ui, null);
     if (day === 9) {
       assertNoFutureDates(ui);
-      assert.equal((ui.$('neural-body').innerHTML.match(/<circle /g) ?? []).length, 48, '锁定后显示 32 + 16 个点');
+      assert.equal((ui.$('neural-body').innerHTML.match(/data-node=/g) ?? []).length, 65, '锁定后显示 14 个输入、32 + 16 个隐藏节点和 3 个输出');
+      assert.match(ui.$('neural-body').innerHTML, /neural-map/);
     }
   }
 
   const finish = ui.$('finish');
   assert.equal(finish.hidden, false);
   assert.ok(finish.innerHTML.includes('关卡结束'));
+  assert.match(finish.innerHTML, /fly-taunt/, '结算页包含果蝇赛后感言');
+  assert.match(finish.innerHTML, /human-report/, '结算页包含人类观察报告');
   assert.ok(finish.innerHTML.includes(formatUsd(expected.playerFinal)), '玩家终值应与引擎一致');
   assert.ok(finish.innerHTML.includes(formatUsd(expected.flyFinal)), '果蝇终值应与引擎一致');
   assert.ok(finish.innerHTML.includes(formatSignedPct(expected.playerReturn)));
@@ -194,6 +229,9 @@ test('走完三关：结算数字与引擎一致，下一关可用，最后一�
   assert.match(ui.$('level-label').textContent, /第 2 关 \/ 共 3 关/);
   assert.match(ui.$('day-label').textContent, /第 1 天 \/ 共 40 天/);
   assert.match(ui.$('player-equity').textContent, /^\$100,000\.00$/);
+  assert.equal(ui.$('player-return').textContent, '0.00%');
+  assert.equal(ui.$('fly-return').textContent, '0.00%');
+  assert.equal(ui.$('gap-pct').textContent, '0.00%');
   assert.match(ui.$('fly-equity').textContent, /^\$100,000\.00$/);
 
   for (let day = 0; day < LEVEL_DAYS; day++) lockDay(ui, null);
@@ -236,11 +274,143 @@ test('A 股地狱版：界面显示不复权成交价、后复权涨跌标注、
   assert.equal(ui.$('game').hidden, false);
   assert.equal(ui.$('market-label').textContent, 'A 股地狱版');
   assert.match(ui.$('player-equity').textContent, /^¥100,000\.00$/);
+  assert.ok(ui.$('stock-rows').innerHTML.includes('中国平安'), 'A 股列表显示公司名称');
+  assert.ok(ui.$('selected-stock').textContent.includes('601318 — 中国平安'), 'A 股交易区显示当前标的');
   assert.equal(ui.$('stock-price-head').textContent, '不复权（成交价）');
   assert.match(ui.$('stock-change-head').textContent, /后复权/);
   assert.match(ui.$('stocks-hint').textContent, /不复权（成交价）/);
-  assert.match(ui.$('chart-title').textContent, /不复权（成交价）/);
+  assert.match(ui.$('chart-title').textContent, /K 线（不复权成交价）/);
   assert.equal(ui.$('lot-hint').hidden, false);
   assert.match(ui.$('lot-hint').textContent, /100 股为一手/);
   assert.match(ui.$('lot-hint').textContent, /一手需要 ¥/);
+});
+
+test('策略确认与自动托管：默认趋势策略可自动推进多日', async () => {
+  const stub = createDomStub();
+  let autoCallback = null;
+  stub.doc.defaultView = {
+    localStorage: { getItem: (key) => key === 'beat-the-fly:profile' ? JSON.stringify({ strategy: 'trend', risk: 'balanced' }) : null, setItem() {} },
+    setInterval() { return 1; },
+    clearInterval() {},
+    setTimeout(callback) {
+      autoCallback = callback;
+      return 1;
+    },
+    clearTimeout() {},
+  };
+  const { fetchFn } = createLocalFetch();
+  const app = startApp({ doc: stub.doc, fetchFn });
+  await app.ready;
+  const $ = stub.byId;
+  $('market-list').handlers.click(eventFor({ market: 'US' }));
+  await $('scenario-list').handlers.click(eventFor({ scenarioId: '2008-crisis' }));
+  $('level-list').handlers.click(eventFor({ levelIndex: '0' }));
+  stopAutoAfterEntry({ $ });
+
+  $('confirm-strategy').handlers.click();
+  assert.equal($('lock-button').disabled, false);
+  assert.match($('strategy-preview').textContent, /趋势追击/);
+  $('lock-button').handlers.click();
+  assert.equal($('day-label').textContent, '第 2 天 / 共 40 天');
+
+  $('auto-toggle').handlers.click();
+  assert.equal($('day-label').textContent, '第 3 天 / 共 40 天');
+  autoCallback();
+  assert.equal($('day-label').textContent, '第 4 天 / 共 40 天');
+  $('auto-toggle').handlers.click();
+  assert.equal($('auto-toggle').textContent, '一键自动跑本关');
+});
+
+test('决策倒计时超时后自动持有或执行已确认交易，并推进到次日', async () => {
+  const stub = createDomStub();
+  let intervalCallback = null;
+  stub.doc.defaultView = {
+    localStorage: { getItem: (key) => key === 'beat-the-fly:profile' ? JSON.stringify({ strategy: 'trend', risk: 'balanced' }) : null, setItem() {} },
+    setInterval(callback) {
+      intervalCallback = callback;
+      return 1;
+    },
+    clearInterval() {},
+  };
+  const { fetchFn } = createLocalFetch();
+  const realNow = Date.now;
+  let now = realNow();
+  Date.now = () => now;
+  try {
+    const app = startApp({ doc: stub.doc, fetchFn });
+    await app.ready;
+    const $ = stub.byId;
+    $('market-list').handlers.click(eventFor({ market: 'US' }));
+    await $('scenario-list').handlers.click(eventFor({ scenarioId: '2008-crisis' }));
+    $('level-list').handlers.click(eventFor({ levelIndex: '0' }));
+    stopAutoAfterEntry({ $ });
+
+    assert.equal($('decision-timer').hidden, false);
+    assert.equal($('timer-seconds').textContent, String(DECISION_SECONDS));
+    now += DECISION_SECONDS * 1000 + 1;
+    intervalCallback();
+    assert.equal($('day-label').textContent, '第 2 天 / 共 40 天');
+    assert.match($('message').textContent, /时间到：今日未确认操作/);
+
+    now += 10_000;
+    intervalCallback();
+    assert.equal($('timer-seconds').textContent, '50');
+    assert.equal($('hud-timer-seconds').textContent, '50');
+    $('confirm-order').handlers.click();
+    assert.equal($('timer-seconds').textContent, String(DECISION_SECONDS), '确认交易后倒计时重置');
+    assert.equal($('hud-timer-seconds').textContent, String(DECISION_SECONDS), '置顶倒计时同步重置');
+    assert.match($('fly-companion').className, /buying/);
+    assert.equal($('companion-status').textContent, '准备买入');
+    now += DECISION_SECONDS * 1000 + 1;
+    intervalCallback();
+    assert.equal($('day-label').textContent, '第 3 天 / 共 40 天');
+    assert.match($('message').textContent, /时间到：已按你确认的交易执行/);
+    const aapl = app.session.game.getView().stocks.find((stock) => stock.symbol === 'AAPL');
+    assert.ok(aapl.playerShares > 5000);
+  } finally {
+    Date.now = realNow;
+  }
+});
+
+test('观望 3 天、关闭倒计时、股票池筛选排序及结算曲线展示正常工作', async () => {
+  const ui = await boot();
+  pickMarket(ui, 'US');
+  await ui.$('scenario-list').handlers.click(eventFor({ scenarioId: '2020-covid' }));
+  ui.$('level-list').handlers.click(eventFor({ levelIndex: '0' }));
+  stopAutoAfterEntry(ui);
+
+  // 关闭倒计时
+  assert.equal(ui.$('timer-toggle').attributes['aria-pressed'], 'true');
+  ui.$('timer-toggle').handlers.click();
+  assert.equal(ui.$('timer-toggle').attributes['aria-pressed'], 'false');
+  assert.equal(ui.$('hud-timer-seconds').textContent, '∞');
+  assert.equal(ui.$('decision-timer').hidden, true);
+
+  // 买入 1 只股票后再按“我的持仓”筛选，应只留该股票
+  ui.$('confirm-order').handlers.click();
+  ui.$('lock-button').handlers.click();
+  assert.match(ui.$('equity-chart-body').innerHTML, /equity-chart/);
+
+  ui.$('stock-filters').handlers.click(eventFor({ stockFilter: 'player' }));
+  const playerRows = ui.$('stock-rows').innerHTML.match(/data-symbol="/g) ?? [];
+  assert.equal(playerRows.length, 1);
+
+  ui.$('stock-filters').handlers.click(eventFor({ stockFilter: 'all' }));
+  ui.$('stock-sort').handlers.click(eventFor({ stockSort: 'gain' }));
+  assert.equal((ui.$('stock-rows').innerHTML.match(/data-symbol="/g) ?? []).length, 100);
+
+  // 观望 3 天
+  const dayBefore = ui.session.game.getView().dayNumber;
+  ui.$('hold-3-days').handlers.click();
+  assert.equal(ui.session.game.getView().dayNumber, dayBefore + 3);
+  assert.match(ui.$('message').textContent, /已连续观望 3 天/);
+
+  // 跑到终点检查结算页净值曲线与观察评语
+  while (!ui.session.view().finished) {
+    ui.$('hold-3-days').handlers.click();
+  }
+  assert.equal(ui.$('finish').hidden, false);
+  assert.match(ui.$('finish').innerHTML, /equity-chart/);
+  assert.match(ui.$('finish').innerHTML, /human-observation/);
+  assert.match(ui.$('finish').innerHTML, /标普 500/);
 });

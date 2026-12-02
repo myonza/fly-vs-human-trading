@@ -161,8 +161,12 @@ test('未来数据不渲染：界面数据只含当前交易日及之前的行�
   for (const stock of view.stocks) {
     assert.equal(stock.adjClose, data.series[stock.symbol][today].adjclose, `${stock.symbol} 应为当日收盘`);
   }
-  assert.equal(view.selected.recent.length, 5);
+  assert.equal(view.selected.recent.length, 10);
   assert.equal(view.selected.recent.at(-1).date, dates[today]);
+  assert.equal(typeof view.selected.recent.at(-1).open, 'number');
+  assert.equal(typeof view.selected.recent.at(-1).high, 'number');
+  assert.equal(typeof view.selected.recent.at(-1).low, 'number');
+  assert.equal(typeof view.selected.recent.at(-1).close, 'number');
   assert.equal(view.selected.date, dates[today]);
 });
 

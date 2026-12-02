@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { LEVEL_DAYS, createLevelGame, feeNoteOf, rulesForMarket, summarizeRules } from '../src/app-state.js';
+import { CHART_LOOKBACK_DAYS, LEVEL_DAYS, createLevelGame, feeNoteOf, rulesForMarket, summarizeRules } from '../src/app-state.js';
 import { runFlyLevel } from '../src/fly-level.js';
 import { CN_RULES, REJECT, US_RULES, feeOf } from '../src/trading-engine.js';
 import { readProjectJson } from './helpers/local-fetch.js';
@@ -330,7 +330,13 @@ test('A 股未来不泄露：锁定前界面数据不含未来日期，图表只
   for (const future of dates.slice(today + 1)) {
     assert.ok(!json.includes(`"${future}"`), `界面数据不应包含未来日期 ${future}`);
   }
-  assert.equal(view.chart.points.length, 11, '起点到当日（含）共 11 个价格点');
+  assert.equal(view.chart.points.length, CHART_LOOKBACK_DAYS, '起点到当日（含）显示最近 60 个交易日');
+  assert.equal(view.chart.points[0].date, dates[today - CHART_LOOKBACK_DAYS + 1]);
   assert.equal(view.chart.points.at(-1).date, dates[today]);
   assert.equal(view.chart.priceLabel, '不复权（成交价）', 'A 股图表为不复权价');
+  const row = cnData.series[pool[0]][today];
+  assert.equal(view.chart.points.at(-1).open, row.open);
+  assert.equal(view.chart.points.at(-1).high, row.high);
+  assert.equal(view.chart.points.at(-1).low, row.low);
+  assert.equal(view.chart.points.at(-1).close, row.close);
 });

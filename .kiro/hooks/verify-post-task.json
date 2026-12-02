@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Verify test suite after spec task completion",
+      "description": "Run the full JS trading engine, fly model, and UI test suite after a Kiro spec task completes execution.",
+      "trigger": "PostTaskExecution",
+      "action": {
+        "type": "command",
+        "command": "npm test"
+      }
+    }
+  ]
+}

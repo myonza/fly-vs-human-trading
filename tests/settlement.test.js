@@ -162,7 +162,7 @@ test('结算说明引用真实成交：主要股票的首次买入日期与成�
   const flyTop = summary.flyContributions[0];
   assert.ok(flyLine.includes(flyTop.symbol));
   assert.ok(flyLine.includes(`${flyTop.firstBuy.date} 首次买入`));
-  assert.match(text.verdict, /^(玩家胜|果蝇胜)，总资产高出 \$/);
+  assert.match(text.verdict, /^(玩家胜|果蝇脑胜)，总资产高出 \$/);
 });
 
 test('未交易的一方说明为全程没有成交，总资产保持初始资金', () => {
@@ -172,6 +172,21 @@ test('未交易的一方说明为全程没有成交，总资产保持初始资�
   assert.equal(summary.playerContributions.length, 0);
   assert.ok(text.reasons[0].includes(`玩家全程没有成交，总资产保持 ${formatUsd(INITIAL)}`));
   assert.equal(summary.playerFinal, INITIAL);
+});
+
+test('结算毒舌与人类观察报告由真实数据驱动且可复现', () => {
+  const base = playPlan(Array.from({ length: LEVEL_DAYS }, () => null)).getView().summary;
+  const flyWin = describeSettlement({ ...base, winner: 'fly', gap: -5000, playerTradeCount: 30, playerFees: 1000, playerMaxDrawdown: -0.5 });
+  assert.match(flyWin.headline, /果蝇脑胜/);
+  assert.match(flyWin.taunt, /嗡嗡嗡/);
+  assert.match(flyWin.observation, /交易了 30 次/);
+  assert.equal(flyWin.report.length, 3);
+  assert.deepEqual(flyWin, describeSettlement({ ...base, winner: 'fly', gap: -5000, playerTradeCount: 30, playerFees: 1000, playerMaxDrawdown: -0.5 }));
+
+  const playerWin = describeSettlement({ ...base, winner: 'player', gap: 5000, playerTradeCount: 0, playerFees: 0, playerMaxDrawdown: 0 });
+  assert.match(playerWin.headline, /躺赢/);
+  assert.match(playerWin.taunt, /嗡嗡嗡/);
+  assert.match(playerWin.observation, /躺赢/);
 });
 
 test('平局的说明文字写明双方总资产完全相同', () => {
@@ -203,7 +218,7 @@ test('规则页写明必须的诚实说明，且不把果蝇描述为真实果�
     '全部交易使用虚拟资金',
     '不保证盈利，不构成投资建议',
     '接线图不等于完整生物智能',
-    '当前版本是简化神经网络交易员',
+    '当前版本是“果蝇脑”角色背后的简化神经网络',
     '行情输入、动作读出和手续费规则由本应用设定',
     '不是完整果蝇连接组',
     '选股民记忆深刻的历史时期',
@@ -212,7 +227,7 @@ test('规则页写明必须的诚实说明，且不把果蝇描述为真实果�
     '每边成交额的 0.1%',
     'Yahoo Finance',
     'fja05680/sp500',
-    '不承诺果蝇稳定获胜',
+    '不承诺果蝇脑稳定获胜',
   ];
   for (const phrase of required) {
     assert.ok(html.includes(phrase), `规则页缺少：${phrase}`);

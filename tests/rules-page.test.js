@@ -58,7 +58,7 @@ test('规则页不再包含过期说明：只有美股、A 股尚未加入、结
 });
 
 test('规则页按市场分节：美股与 A 股规则各自成节', () => {
-  assert.ok(html.includes('<h2>美股入门版规则</h2>'));
-  assert.ok(html.includes('<h2>A 股地狱版规则</h2>'));
-  assert.ok(html.indexOf('<h2>美股入门版规则</h2>') < html.indexOf('<h2>A 股地狱版规则</h2>'));
+  assert.ok(html.includes('<h2 data-i18n="rules.us">美股入门版规则</h2>'));
+  assert.ok(html.includes('<h2 data-i18n="rules.cn">A 股地狱版规则</h2>'));
+  assert.ok(html.indexOf('<h2 data-i18n="rules.us">美股入门版规则</h2>') < html.indexOf('<h2 data-i18n="rules.cn">A 股地狱版规则</h2>'));
 });

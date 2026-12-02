@@ -19,7 +19,9 @@
  * 果蝇口径与 src/fly-level.js 的 runFlyLevel 相同：从关卡起点每 3 个交易日调仓，最多 3 只，等权，终点前调仓。
  * 每个调仓日，当日停牌的股票不参与选股，并以当日停牌标记传给引擎。
  */
-import { computeFeatures, decideTargets, forward, prepareInput, scoreStocks } from './fly-model.js';
+import { FEATURE_NAMES, computeFeatures, decideTargets, forward, prepareInput, scoreStocks } from './fly-model.js';
+import { computeIndicatorSeries } from './indicators.js';
+import { RISK_IDS, STRATEGY_IDS, buildStrategyTargets } from './strategy.js';
 import { suspendedAt } from './fly-level.js';
 import { decideWinner } from './settlement.js';
 import {
@@ -37,6 +39,7 @@ import {
 } from './trading-engine.js';
 
 export const LEVEL_DAYS = 40;
+export const CHART_LOOKBACK_DAYS = 60;
 export const REBALANCE_EVERY = 3;
 export const TOP_K = 3;
 export const SCORE_THRESHOLD = 0;
@@ -51,7 +54,7 @@ const FEATURE_COUNT = 14;
 const HIDDEN_1 = 32;
 const HIDDEN_2 = 16;
 const OUTPUT_COUNT = 3;
-const RECENT_DAYS = 5;
+const RECENT_DAYS = 10;
 const LOG_LIMIT = 12;
 const PRICE_FIELDS = ['open', 'high', 'low', 'close', 'adjclose'];
 
@@ -143,6 +146,16 @@ export function validateScenarioData(data) {
   if (!Array.isArray(pool) || pool.length === 0 || new Set(pool).size !== pool.length) {
     throw new Error('股票池为空或含重复代码');
   }
+  if (data.names !== undefined) {
+    if (!data.names || typeof data.names !== 'object' || Array.isArray(data.names)) {
+      throw new Error('股票名称映射格式不对');
+    }
+    for (const symbol of pool) {
+      if (data.names[symbol] !== undefined && (typeof data.names[symbol] !== 'string' || !data.names[symbol].trim())) {
+        throw new Error(`${symbol} 的公司名称无效`);
+      }
+    }
+  }
   for (const symbol of pool) {
     const rows = series?.[symbol];
     if (!Array.isArray(rows) || rows.length !== dates.length) {
@@ -224,6 +237,7 @@ export function createLevelGame({
   const { startIndex, endIndex } = resolveLevel(data.dates, level);
 
   const { dates, pool: symbols } = data;
+  const names = data.names ?? {};
   const rowsBySymbol = symbols.map((symbol) => data.series[symbol]);
   const basis = rules.priceBasis;
   /** 成交价：trade_raw 取不复权收盘价，adjclose 取后复权价（美股）。 */
@@ -232,8 +246,9 @@ export function createLevelGame({
   let day = startIndex;
   let player = settledAt(createAccount(initialCash), startIndex);
   let fly = settledAt(createAccount(initialCash), startIndex);
-  /** @type {null | { type: 'hold' } | { type: 'order', order: object, preview: object }} */
+  /** @type {null | { type: 'hold' } | { type: 'order', order: object, preview: object } | { type: 'strategy', strategy: string, risk: string, targets: object, preview: object }} */
   let decision = null;
+  let strategyProfile = { id: 'trend', risk: 'balanced' };
   /** 最近一次锁定的结果：玩家动作与果蝇动作。锁定前为 null。 */
   let lastLock = null;
   /** 双方的全部成交，按时间顺序。每笔带 date、dayIndex、actor、price，供操作记录、图表标记和结算归因使用。 */
@@ -354,6 +369,47 @@ export function createLevelGame({
     return { ok: true };
   }
 
+  function setStrategy(profile) {
+    const id = profile?.id;
+    const risk = profile?.risk ?? 'balanced';
+    if (!STRATEGY_IDS.includes(id)) return rejectWith('INVALID_STRATEGY', `未知策略: ${id}`);
+    if (!RISK_IDS.includes(risk)) return rejectWith('INVALID_RISK', `未知风险档位: ${risk}`);
+    strategyProfile = { id, risk };
+    if (decision?.type === 'strategy') decision = null;
+    return { ok: true, strategy: { ...strategyProfile } };
+  }
+
+  function chooseStrategy() {
+    if (isFinished()) return rejectWith(REJECT.LEVEL_ENDED, '关卡已结束，请查看结算');
+    const features = computeFeatures(rowsUpTo(day), day);
+    const excluded = suspendedAt(rowsBySymbol, day);
+    const weights = buildStrategyTargets({
+      features,
+      symbols,
+      strategy: strategyProfile.id,
+      risk: strategyProfile.risk,
+      excluded,
+    });
+    const targets = Object.fromEntries(symbols.map((symbol, index) => [symbol, weights[index]]));
+    const preview = rebalance(player, targets, tradePricesAt(day), rules, {
+      isLastDay: false,
+      day: dayContextAt(day),
+    });
+    const picks = symbols
+      .map((symbol, index) => ({ symbol, weight: weights[index] }))
+      .filter((pick) => pick.weight > 0)
+      .sort((a, b) => b.weight - a.weight || byCode(a.symbol, b.symbol));
+    decision = {
+      type: 'strategy',
+      strategy: strategyProfile.id,
+      risk: strategyProfile.risk,
+      targets,
+      picks,
+      preview: { trades: preview.trades, fee: preview.fee, blocked: preview.blocked },
+    };
+    return { ok: true, picks };
+  }
+
   function lockAndAdvance() {
     if (isFinished()) return rejectWith(REJECT.LEVEL_ENDED, '关卡已结束，请查看结算');
     if (decision === null) return rejectWith(DECISION_REQUIRED, '请先确认本日操作：买入、卖出或今日不操作');
@@ -379,6 +435,25 @@ export function createLevelGame({
         notional: result.trade.notional,
         fee: result.trade.fee,
       });
+    } else if (decision.type === 'strategy') {
+      const result = rebalance(player, decision.targets, tradePricesAt(t), rules, {
+        isLastDay: false,
+        day: dayContextAt(t),
+      });
+      player = result.account;
+      playerAction = { type: 'strategy', strategy: decision.strategy, risk: decision.risk, trades: result.trades };
+      for (const trade of result.trades) {
+        executed.push({
+          date: dates[t],
+          dayIndex: t,
+          actor: 'player',
+          side: trade.side,
+          symbol: trade.symbol,
+          price: trade.price,
+          notional: trade.notional,
+          fee: trade.fee,
+        });
+      }
     }
 
     const flyAction = flyStep(t);
@@ -412,21 +487,36 @@ export function createLevelGame({
     const row = rows[t];
     return {
       symbol,
+      name: names[symbol] ?? symbol,
       date: row.date,
       tradePrice: tradeOf(row),
       adjClose: row.adjclose,
       raw: { open: row.open, high: row.high, low: row.low, close: row.close },
-      recent: rows.slice(Math.max(0, t - RECENT_DAYS + 1), t + 1).map((r) => ({
-        date: r.date,
-        tradePrice: tradeOf(r),
-        adjClose: r.adjclose,
-      })),
+      recent: (() => {
+        const from = Math.max(0, t - RECENT_DAYS + 1);
+        return rows.slice(from, t + 1).map((r, offset) => {
+          const index = from + offset;
+          const factor = basis === 'adjclose' ? r.adjclose / r.close : 1;
+          return {
+            date: r.date,
+            open: r.open * factor,
+            high: r.high * factor,
+            low: r.low * factor,
+            close: tradeOf(r),
+            tradePrice: tradeOf(r),
+            adjClose: r.adjclose,
+            changePct: index > 0 ? r.adjclose / rows[index - 1].adjclose - 1 : null,
+            volume: r.volume,
+          };
+        });
+      })(),
     };
   }
 
   function decisionView() {
     if (decision === null) return null;
     if (decision.type === 'hold') return { type: 'hold' };
+    if (decision.type === 'strategy') return { ...decision, preview: decision.preview };
     return { type: 'order', ...decision.order, ...decision.preview };
   }
 
@@ -444,6 +534,14 @@ export function createLevelGame({
       currency,
       priceBasis: basis,
       feeNote: feeNoteOf(rules),
+      benchmark: entry.benchmark ?? null,
+      equityCurve: {
+        dates: dates.slice(startIndex, endIndex + 1),
+        player: [...playerCurve],
+        fly: [...flyCurve],
+        initialCash,
+        currency,
+      },
       playerFinal,
       flyFinal,
       gap,
@@ -460,6 +558,28 @@ export function createLevelGame({
       initialCash,
       playerContributions: contributionsOf('player', player),
       flyContributions: contributionsOf('fly', fly),
+    };
+  }
+
+  /** 截至当前交易日（含）的双方净值序列，不包含未来日期。 */
+  function equityCurveView(playerEquity, flyEquity) {
+    const end = Math.min(day, endIndex);
+    const viewDates = dates.slice(startIndex, end + 1);
+    if (isFinished()) {
+      return {
+        dates: viewDates,
+        player: [...playerCurve],
+        fly: [...flyCurve],
+        initialCash,
+        currency,
+      };
+    }
+    return {
+      dates: viewDates,
+      player: [...playerCurve, playerEquity],
+      fly: [...flyCurve, flyEquity],
+      initialCash,
+      currency,
     };
   }
 
@@ -512,19 +632,48 @@ export function createLevelGame({
       .sort((a, b) => Math.abs(b.net) - Math.abs(a.net) || byCode(a.symbol, b.symbol));
   }
 
-  /** 所选股票的价格线与买卖点。只包含关卡起点到当前交易日（含）的数据。价格口径与成交价一致。 */
+  /** 所选股票最近 60 个交易日的 K 线与买卖点。只包含当前交易日及之前的数据。 */
   function chartView(symbol, t) {
     const index = symbol == null ? -1 : symbols.indexOf(symbol);
     if (index < 0) return null;
     const rows = rowsBySymbol[index];
-    const points = [];
-    for (let i = startIndex; i <= t; i++) {
-      points.push({ date: dates[i], close: tradeOf(rows[i]) });
+    const fullPoints = [];
+    for (let i = 0; i <= t; i++) {
+      const row = rows[i];
+      const factor = basis === 'adjclose' ? row.adjclose / row.close : 1;
+      fullPoints.push({
+        date: dates[i],
+        open: row.open * factor,
+        high: row.high * factor,
+        low: row.low * factor,
+        close: tradeOf(row),
+        volume: row.volume,
+      });
     }
+    const chartStart = Math.max(0, t - CHART_LOOKBACK_DAYS + 1);
+    const points = fullPoints.slice(chartStart);
+    const fullIndicators = computeIndicatorSeries(fullPoints);
+    const slice = (values) => values.slice(chartStart);
+    const indicators = {
+      ma5: slice(fullIndicators.ma5),
+      ma20: slice(fullIndicators.ma20),
+      volumeMa20: slice(fullIndicators.volumeMa20),
+      rsi14: slice(fullIndicators.rsi14),
+      macd: {
+        dif: slice(fullIndicators.macd.dif),
+        dea: slice(fullIndicators.macd.dea),
+        hist: slice(fullIndicators.macd.hist),
+      },
+      bollinger: {
+        upper: slice(fullIndicators.bollinger.upper),
+        middle: slice(fullIndicators.bollinger.middle),
+        lower: slice(fullIndicators.bollinger.lower),
+      },
+    };
     const markers = executed
       .filter((trade) => trade.symbol === symbol && trade.dayIndex <= t)
       .map(({ date, dayIndex, actor, side, price }) => ({ date, dayIndex, actor, side, price }));
-    return { symbol, priceLabel: basis === 'trade_raw' ? '不复权（成交价）' : '复权收盘价', points, markers };
+    return { symbol, name: names[symbol] ?? symbol, priceLabel: basis === 'trade_raw' ? '不复权（成交价）' : '复权收盘价', lookbackDays: points.length, points, indicators, markers };
   }
 
   /**
@@ -536,8 +685,25 @@ export function createLevelGame({
     if (lastLock === null || index < 0) return null;
     const d = lastLock.dayIndex;
     const features = computeFeatures(rowsUpTo(d), d);
-    const out = forward(prepareInput(features[index], model), model);
-    return { symbol, date: dates[d], a1: out.a1, a2: out.a2, probs: out.probs, score: out.score };
+    const rawFeatures = features[index];
+    const inputs = prepareInput(rawFeatures, model);
+    const out = forward(inputs, model);
+    return {
+      symbol,
+      date: dates[d],
+      inputs,
+      rawFeatures,
+      featureNames: FEATURE_NAMES,
+      weights: {
+        W1: model.parameters.W1,
+        W2: model.parameters.W2,
+        W3: model.parameters.W3,
+      },
+      a1: out.a1,
+      a2: out.a2,
+      probs: out.probs,
+      score: out.score,
+    };
   }
 
   /**
@@ -572,6 +738,7 @@ export function createLevelGame({
       const tradePrice = tradeOf(rows[t]);
       return {
         symbol,
+        name: names[symbol] ?? symbol,
         tradePrice,
         adjClose,
         changePct: adjClose / rows[t - 1].adjclose - 1,
@@ -605,9 +772,11 @@ export function createLevelGame({
       stocks,
       selected: detailOf(selectedSymbol, t),
       chart: chartView(selectedSymbol, t),
+      equityCurve: equityCurveView(playerEquity, flyEquity),
       neural: neuralView(selectedSymbol),
       lotCost: lotQuote(selectedSymbol, t),
       decision: decisionView(),
+      strategy: { ...strategyProfile },
       canLock: !isFinished() && decision !== null,
       lastLock,
       log: executed.slice(-LOG_LIMIT).reverse(),
@@ -615,7 +784,7 @@ export function createLevelGame({
     };
   }
 
-  return { getView, previewOrder, chooseOrder, chooseHold, lockAndAdvance };
+  return { getView, previewOrder, chooseOrder, chooseHold, setStrategy, chooseStrategy, lockAndAdvance };
 }
 
 /**

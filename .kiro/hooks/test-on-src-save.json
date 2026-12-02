@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run Node test suite on JS save",
+      "description": "Automatically run the Node unit, DOM, and property-based test suite whenever source or test files under src/ or tests/ are saved.",
+      "trigger": "PostFileSave",
+      "matcher": "^(src|tests)/.*\\.js$",
+      "action": {
+        "type": "command",
+        "command": "npm test"
+      }
+    }
+  ]
+}

@@ -355,6 +355,7 @@ export function createSession({ readJson }) {
       basis: catalog
         ? catalog.scenarios.map((s) => ({
             market: s.market,
+            id: s.id,
             marketLabel: catalog.markets[s.market].label,
             title: s.title,
             rationale: s.rationale ?? '',

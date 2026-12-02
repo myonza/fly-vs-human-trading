@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test \"tests/**/*.test.js\"",
+    "build:standalone": "python scripts/build_standalone.py",
     "demo:fly": "node scripts/fly-demo.js",
     "demo:levels": "node scripts/fly-levels-demo.js",
     "demo:level": "node scripts/simulate-level.js",

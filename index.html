@@ -1,258 +1,523 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-locale="zh">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>BEAT THE FLY｜今天，你能跑赢一只果蝇吗？</title>
+  <meta name="theme-color" content="#0b1020">
+  <title>BEAT THE FLY｜今天，你能跑赢一只果蝇的脑吗？</title>
   <link rel="stylesheet" href="src/styles.css">
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">BEAT THE FLY</div>
-    <p class="tagline">今天，你能跑赢一只果蝇吗？虚拟资金，不构成投资建议。</p>
+    <a class="brand" href="./" aria-label="BEAT THE FLY">
+      <span id="brand-fly" class="brand-fly" aria-hidden="true"></span>
+      <span>BEAT THE FLY</span>
+    </a>
+    <p class="tagline" data-i18n="app.tagline">今天，你能跑赢一只果蝇的脑吗？虚拟资金，不构成投资建议。</p>
+    <div class="topbar-controls">
+      <button type="button" id="sound-toggle" class="sound-toggle" aria-pressed="true" aria-label="关闭配乐与音效">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path class="sound-wave" d="M16 8c1.6 1.1 1.6 6.9 0 8M19 5c3.2 2.6 3.2 11.4 0 14"/></svg>
+        <span id="sound-label">声音：开</span>
+      </button>
+      <button type="button" id="reset-profile" class="reset-profile" hidden data-i18n="profile.reset">重新填写画像</button>
+      <div class="language-switch" role="group" aria-label="界面语言" data-i18n-aria="app.language">
+        <button type="button" id="lang-zh" data-locale="zh" aria-pressed="true">中文</button>
+        <button type="button" id="lang-en" data-locale="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
   </header>
 
   <div class="rules-wrap">
     <details class="rules" id="rules">
-      <summary>规则与模型说明（点击展开）</summary>
+      <summary data-i18n="app.rulesSummary">规则与模型说明（点击展开）</summary>
       <div class="rules-body">
-        <h2>怎么玩</h2>
+        <h2 data-i18n="rules.how">怎么玩</h2>
         <ol>
-          <li>先选市场：美股入门版或 A 股地狱版。两个市场玩法相同，交易规则不同。</li>
-          <li>玩家与一只果蝇各持 100,000 虚拟资金（美股为美元，A 股为人民币），使用同一股票池、同一成交价和同一手续费规则。</li>
-          <li>每个交易日确认买入、卖出或今日不操作，然后锁定并推进一天。买卖按当日成交价成交，比例为可用现金或当前持仓的 25%、50%、100%。</li>
-          <li>果蝇在玩家锁定后才显示当日动作。每 3 个交易日调仓一次，最多持有 3 只，等权；没有正分股票时空仓。</li>
-          <li>关卡共 40 个交易日。终点不再开新仓，按最后收盘价比较总资产。总资产更高者胜，完全相等为平局。</li>
-          <li>每个场景分为 3 关。第 1 关默认开放，完成后才能进入下一关；已完成的关卡可以重玩。</li>
+          <li data-i18n="rules.how1">先选市场：美股入门版或 A 股地狱版。两个市场玩法相同，交易规则不同。</li>
+          <li data-i18n="rules.how2">玩家与果蝇脑对手各持 100,000 虚拟资金（美股为美元，A 股为人民币），使用同一股票池、同一成交价和同一手续费规则。</li>
+          <li data-i18n="rules.how3">每个交易日确认买入、卖出或今日不操作，然后锁定并推进一天。买卖按当日成交价成交，比例为可用现金或当前持仓的 25%、50%、100%。</li>
+          <li data-i18n="rules.how4">果蝇脑在玩家锁定后才显示当日动作。每 3 个交易日调仓一次，最多持有 3 只，等权；没有正分股票时空仓。</li>
+          <li data-i18n="rules.how5">关卡共 40 个交易日。终点不再开新仓，按最后收盘价比较总资产。总资产更高者胜，完全相等为平局。</li>
+          <li data-i18n="rules.how6">每个场景分为 3 关。第 1 关默认开放，完成后才能进入下一关；已完成的关卡可以重玩。</li>
+          <li data-i18n="rules.timer">每个交易日默认有 60 秒决策倒计时，确认操作后重新计时，可在顶部状态栏随时关闭或重开限时。超时后会自动推进；已确认的操作会执行，未确认则按“今日不操作”处理。</li>
         </ol>
 
-        <h2>市场与难度</h2>
+        <h2 data-i18n="rules.markets">市场与难度</h2>
         <ul>
-          <li>美股入门版：无 T+1，无涨跌停，允许小数股，单边手续费 0.1%。</li>
-          <li>A 股地狱版：T+1、涨跌停、100 股整手、卖出印花税、佣金和停牌都按 A 股规则。下面"A 股地狱版规则"列出全部参数。</li>
-          <li>难度只来自市场和规则本身。行情、果蝇模型和成交计算方式相同，只有交易规则不同。</li>
+          <li data-i18n="rules.market1">美股入门版：无 T+1，无涨跌停，允许小数股，单边手续费 0.1%。</li>
+          <li data-i18n="rules.market2">A 股地狱版：T+1、涨跌停、100 股整手、卖出印花税、佣金和停牌都按 A 股规则。下面“A 股地狱版规则”列出全部参数。</li>
+          <li data-i18n="rules.market3">难度只来自市场和规则本身。行情、果蝇模型和成交计算方式相同，只有交易规则不同。</li>
         </ul>
 
-        <h2>模型说明</h2>
+        <h2 data-i18n="rules.model">模型说明</h2>
         <ul>
-          <li>接线图不等于完整生物智能。</li>
-          <li>当前版本是简化神经网络交易员：14 个输入特征，两层隐藏层（32 和 16 个神经元），3 个输出（卖出、持有、买入）。它不是完整果蝇连接组。</li>
-          <li>行情输入、动作读出和手续费规则由本应用设定，不是果蝇自己的感官或决策机制。</li>
-          <li>神经点阵显示的是这个网络在所选股票上的数值激活，不是对果蝇脑活动的测量。</li>
+          <li data-i18n="rules.model1">接线图不等于完整生物智能。</li>
+          <li data-i18n="rules.model2">当前版本是“果蝇脑”角色背后的简化神经网络：14 个输入特征，两层隐藏层（32 和 16 个神经元），3 个输出（卖出、持有、买入）。它不是完整果蝇连接组。</li>
+          <li data-i18n="rules.model3">行情输入、动作读出和手续费规则由本应用设定，不是果蝇脑自己的感官或决策机制。</li>
+          <li data-i18n="rules.model4">神经点阵显示的是这个网络在所选股票上的数值激活，不是对果蝇脑活动的测量。</li>
         </ul>
 
-        <h2>风险与边界</h2>
+        <h2 data-i18n="rules.risk">风险与边界</h2>
         <ul>
-          <li>全部交易使用虚拟资金。不保证盈利，不构成投资建议。</li>
-          <li>不承诺果蝇稳定获胜。一局的结果不代表长期表现。</li>
-          <li>本版不做成绩复制和本地存档。进度只保存在本页，刷新即回到市场选择。</li>
+          <li data-i18n="rules.risk1">全部交易使用虚拟资金。不保证盈利，不构成投资建议。</li>
+          <li data-i18n="rules.risk2">不承诺果蝇脑稳定获胜。一局的结果不代表长期表现。</li>
+          <li data-i18n="rules.risk3">本版不做成绩复制和本地存档。进度只保存在本页，刷新即回到市场选择。</li>
         </ul>
 
-        <h2>场景怎么选</h2>
+        <h2 data-i18n="rules.scenarios">场景怎么选</h2>
         <ul>
-          <li>选股民记忆深刻的历史时期，再用基准指数的涨跌确认阶段（下跌、反转或上涨）。美股基准为标普 500，A 股基准为沪深300。</li>
-          <li>各场景的依据（来自数据索引）：</li>
+          <li data-i18n="rules.scenario1">选股民记忆深刻的历史时期，再用基准指数的涨跌确认阶段（下跌、反转或上涨）。美股基准为标普 500，A 股基准为沪深300。</li>
+          <li data-i18n="rules.scenario2">各场景的依据（来自数据索引）：</li>
         </ul>
         <ul id="scenario-basis"></ul>
 
-        <h2>股票池与训练口径（两个市场）</h2>
+        <h2 data-i18n="rules.pool">股票池与训练方式（两个市场）</h2>
         <ul>
-          <li>股票池：场景开始前 60 个交易日平均成交额最高的 100 只股票。成交额是“热门”的代理指标，选股只使用场景开始之前的数据。</li>
-          <li>训练：每个场景的果蝇模型只使用场景开始之前的数据训练。</li>
-          <li>2008 年场景：训练时每天按当日已上市的股票排名（除以当日股票数减 1），推理时按 100 只股票排名（除以 99）。两者口径不同。</li>
+          <li data-i18n="rules.pool1">股票池：场景开始前 60 个交易日平均成交额最高的 100 只股票。成交额是“热门”的代理指标，选股只使用场景开始之前的数据。</li>
+          <li data-i18n="rules.pool2">训练：每个场景的果蝇模型只使用场景开始之前的数据训练。</li>
+          <li data-i18n="rules.pool3">2008 年场景：训练时每天按当日已上市的股票排名（除以当日股票数减 1），推理时按 100 只股票排名（除以 99）。两者计算方式不同。</li>
         </ul>
 
-        <h2>美股入门版规则</h2>
+        <h2 data-i18n="rules.us">美股入门版规则</h2>
         <ul>
-          <li>股票池：场景开始日当天或之前最近一期的 S&amp;P 500 成分记录中（2008 年为 2008-08-28，2020 年为 2020-01-28，2023 年为 2023-10-02），Yahoo 有开始前 60 个交易日完整数据的公司。</li>
-          <li>幸存者偏差：股票池只来自 Yahoo 仍有数据的成分股。退市、改名或 Yahoo 无数据的公司没有入选，结果会偏向存活下来的公司。</li>
-          <li>费用：玩家和果蝇费用相同，每边成交额的 0.1%，买入和卖出各收一次。</li>
-          <li>没有 T+1 和涨跌停限制，允许小数股。成交价为复权收盘，与估值口径相同。</li>
-          <li>数据来源：Yahoo Finance 公开图表接口（无需 API Key）。历史成分股：fja05680/sp500 公开文件（GitHub）。</li>
+          <li data-i18n="rules.us1">股票池：场景开始日当天或之前最近一期的 S&amp;P 500 成分记录中（2008 年为 2008-08-28，2020 年为 2020-01-28，2023 年为 2023-10-02），Yahoo 有开始前 60 个交易日完整数据的公司。</li>
+          <li data-i18n="rules.us2">幸存者偏差：股票池只来自 Yahoo 仍有数据的成分股。退市、改名或 Yahoo 无数据的公司没有入选，结果会偏向存活下来的公司。</li>
+          <li data-i18n="rules.us3">费用：玩家和果蝇费用相同，每边成交额的 0.1%，买入和卖出各收一次。</li>
+          <li data-i18n="rules.us4">没有 T+1 和涨跌停限制，允许小数股。成交价为复权收盘，与估值方式相同。</li>
+          <li data-i18n="rules.us5">数据来源：Yahoo Finance 公开图表接口（无需 API Key）。历史成分股：fja05680/sp500 公开文件（GitHub）。</li>
         </ul>
 
-        <h2>A 股地狱版规则</h2>
-        <p>以下参数为假设，标注“待核实”的需在提交前对照交易所与券商公告核对。本版不承诺盈利，不构成投资建议，全部使用虚拟资金。</p>
+        <h2 data-i18n="rules.cn">A 股地狱版规则</h2>
+        <p data-i18n="rules.cnIntro">以下参数为假设，标注“待核实”的需在提交前对照交易所与券商公告核对。本版不承诺盈利，不构成投资建议，全部使用虚拟资金。</p>
         <ul>
-          <li><strong>T+1</strong>：当日买入的股份当日不能卖出，次日起可卖。</li>
-          <li><strong>涨跌停</strong>：主板 10%，创业板与科创板 20%，ST 5%。涨停不能买入，跌停不能卖出。普通交易日的基准为前一交易日不复权收盘价。除权日的基准为前一交易日后复权价 ÷ 当日复权因子，只使用当日及之前的数据。ST 规则未启用，因为本版数据没有历史 ST 状态。新股上市首 5 日不设涨跌幅的规则未实现。</li>
-          <li><strong>100 股整手</strong>：买卖数量按 100 股取整，不足一手的部分留作现金。清仓时可以卖出不足一手的零股。科创板 200 股起买未实现，统一按 100 股。买入时界面会显示一手所需金额（成交金额加佣金）。</li>
-          <li><strong>卖出印花税</strong>：只在卖出时收取，2023 年 8 月 28 日起税率为 0.05%（待核实）。</li>
-          <li><strong>佣金</strong>：万 2.5，每笔最低 5 元，买卖双边（假设，待核实）。过户费忽略。</li>
-          <li><strong>停牌不能交易</strong>：交易所停牌的日子，价格用前一交易日价格填充，成交量记为 0，买入和卖出均被拒绝。</li>
-          <li><strong>价格口径</strong>：成交、整手、涨跌停与停牌使用不复权价（成交价）。收益与估值使用后复权价。股票列表和图表显示不复权收盘，当日涨跌标注为后复权口径。</li>
-          <li><strong>除权</strong>：除权日持股数按复权因子调整，零头以现金结算（按不复权收盘价）。派息计入持股数（近似）。</li>
-          <li><strong>候选池（前视偏差）</strong>：沪深300、中证500、创业板指、科创50 当前成分的并集，去重后 816 只。场景开始时已上市、且开始前 60 个交易日行情完整的股票入选，按 60 日平均成交额（未复权）取前 100 只。候选成分来自当前快照，存在前视偏差与幸存者偏差。</li>
-          <li><strong>剔除 689009</strong>：九号公司（689009）三个窗口的行情获取均失败，属于数据错误，已排除。</li>
-          <li><strong>果蝇与随机对照的停牌规则</strong>：果蝇在每个调仓日先排除当日停牌的股票，再选分数最高的 3 只。随机对照同样在调仓日先排除停牌股票，再用固定随机种子选 3 只。</li>
-          <li><strong>买入持有对照</strong>（离线基准，游戏中不显示）：场景开始日，按开始前 60 个交易日平均成交额从高到低，贪心选入不停牌、不涨停、且一手成本不超过 100,000 ÷ 入选数的股票，等权买入，持有到终点不调仓。</li>
-          <li><strong>模型限制</strong>：果蝇模型与美股版相同，是简化神经网络，不是完整果蝇连接组。</li>
+          <li data-i18n="rules.cn1" data-i18n-html><strong>T+1</strong>：当日买入的股份当日不能卖出，次日起可卖。</li>
+          <li data-i18n="rules.cn2" data-i18n-html><strong>涨跌停</strong>：主板 10%，创业板与科创板 20%，ST 5%。涨停不能买入，跌停不能卖出。普通交易日的基准为前一交易日不复权收盘价。除权日的基准为前一交易日后复权价 ÷ 当日复权因子，只使用当日及之前的数据。说明：创业板 20% 实际自 2020 年 8 月 24 日注册制实施起生效，此前为 10%（2015 与 2020 年两个场景在其前，本版统一按 20% 近似）；ST 规则未启用，因为本版数据没有历史 ST 状态；新股上市首 5 日不设涨跌幅的规则未实现。</li>
+          <li data-i18n="rules.cn3" data-i18n-html><strong>100 股整手</strong>：买卖数量按 100 股取整，不足一手的部分留作现金。清仓时可以卖出不足一手的零股。科创板 200 股起买未实现，统一按 100 股。买入时界面会显示一手所需金额（成交金额加佣金）。</li>
+          <li data-i18n="rules.cn4" data-i18n-html><strong>卖出印花税</strong>：只在卖出时收取，2008 年 9 月 19 日起为 0.1%，2023 年 8 月 28 日起减半为 0.05%（已对照财政部/税务总局公告核实）。</li>
+          <li data-i18n="rules.cn5" data-i18n-html><strong>佣金</strong>：万 2.5，每笔最低 5 元，买卖双边（假设，待核实）。过户费忽略。</li>
+          <li data-i18n="rules.cn6" data-i18n-html><strong>停牌不能交易</strong>：交易所停牌的日子，价格用前一交易日价格填充，成交量记为 0，买入和卖出均被拒绝。</li>
+          <li data-i18n="rules.cn7" data-i18n-html><strong>价格口径</strong>：成交、整手、涨跌停与停牌使用不复权价（成交价）。收益与估值使用后复权价。股票列表和图表显示不复权收盘，当日涨跌标注为后复权口径。</li>
+          <li data-i18n="rules.cn8" data-i18n-html><strong>除权</strong>：除权日持股数按复权因子调整，零头以现金结算（按不复权收盘价）。派息计入持股数（近似）。</li>
+          <li data-i18n="rules.cn9" data-i18n-html><strong>候选池（前视偏差）</strong>：沪深300、中证500、创业板指、科创50 当前成分的并集，去重后 816 只。场景开始时已上市、且开始前 60 个交易日行情完整的股票入选，按 60 日平均成交额（未复权）取前 100 只。候选成分来自当前快照，存在前视偏差与幸存者偏差。</li>
+          <li data-i18n="rules.cn10" data-i18n-html><strong>剔除 689009</strong>：九号公司（689009）三个窗口的行情获取均失败，属于数据错误，已排除。</li>
+          <li data-i18n="rules.cn11" data-i18n-html><strong>果蝇与随机对照的停牌规则</strong>：果蝇在每个调仓日先排除当日停牌的股票，再选分数最高的 3 只。随机对照同样在调仓日先排除停牌股票，再用固定随机种子选 3 只。</li>
+          <li data-i18n="rules.cn12" data-i18n-html><strong>买入持有对照</strong>（离线基准，游戏中不显示）：场景开始日，按开始前 60 个交易日平均成交额从高到低，贪心选入不停牌、不涨停、且一手成本不超过 100,000 ÷ 入选数的股票，等权买入，持有到终点不调仓。</li>
+          <li data-i18n="rules.cn13" data-i18n-html><strong>模型限制</strong>：果蝇模型与美股版相同，是简化神经网络，不是完整果蝇连接组。</li>
         </ul>
 
-        <h2>数据来源</h2>
+        <h2 data-i18n="rules.sources">数据来源</h2>
         <ul>
-          <li>美股日线：Yahoo Finance 公开图表接口，无需 API Key。历史成分股：fja05680/sp500 公开文件（GitHub）。</li>
-          <li>A 股日线：新浪财经行情（经 AKShare 的 stock_zh_a_hist_sina 接口拉取，本地缓存）。指数成分：沪深300、中证500、科创50 来自中证指数公司公开名单，创业板指来自新浪财经，均为当前快照。</li>
-          <li>数据可能有缺失、错误或事后修订，请勿作为投资依据。各数据源的使用条款以原始来源为准。</li>
+          <li data-i18n="rules.source1">美股日线：Yahoo Finance 公开图表接口，无需 API Key。历史成分股：fja05680/sp500 公开文件（GitHub）。</li>
+          <li data-i18n="rules.source2">A 股日线：新浪财经行情（经 AKShare 的 stock_zh_a_hist_sina 接口拉取，本地缓存）。指数成分：沪深300、中证500、创业板指、科创50 来自中证指数公司公开名单，创业板指来自新浪财经，均为当前快照。</li>
+          <li data-i18n="rules.source3">数据可能有缺失、错误或事后修订，请勿作为投资依据。各数据源的使用条款以原始来源为准。</li>
         </ul>
       </div>
     </details>
   </div>
 
   <div id="app" class="app">
-    <noscript><p class="status-text">本页需要启用 JavaScript。</p></noscript>
+    <noscript><p class="status-text" data-i18n="app.noscript">本页需要启用 JavaScript。</p></noscript>
 
     <section id="status" class="status" role="status" hidden>
+      <div class="status-orbit" aria-hidden="true"><span></span><span></span><span></span></div>
       <p id="status-text" class="status-text"></p>
       <div class="status-actions">
-        <button type="button" id="retry-button" class="primary" hidden>重试</button>
-        <button type="button" id="status-back" hidden>返回场景选择</button>
+        <button type="button" id="retry-button" class="primary" hidden data-i18n="app.retry">重试</button>
+        <button type="button" id="status-back" hidden data-i18n="app.backScenarios">返回场景选择</button>
       </div>
     </section>
 
     <section id="market-screen" class="screen" aria-labelledby="market-heading" hidden>
-      <div class="screen-head">
-        <h1 id="market-heading">选择市场</h1>
-        <p class="hint">两个市场玩法相同，交易规则不同。进度按市场分开保存。</p>
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow" data-i18n="hero.eyebrow">你的对手不是基金经理，是一只果蝇的脑</p>
+          <h1><span data-i18n="hero.titleA">你，</span> <span data-i18n="hero.titleB">对战一只果蝇脑。</span><em data-i18n="hero.titleAccent">40 个交易日，见真章。</em></h1>
+          <p class="hero-body" data-i18n="hero.body">同样的 10 万起始虚拟资金，同样的 100 只股票，同样的手续费。区别是：你的对手只有一颗果蝇脑，却没有投资经验。</p>
+          <div class="hero-chips">
+            <span data-i18n="hero.chipReal">真实历史行情</span>
+            <span data-i18n="hero.chipMoney">纯虚拟资金</span>
+            <span data-i18n="hero.chipFair">规则完全一致</span>
+          </div>
+        </div>
+        <div class="fly-stage">
+          <div class="fly-speech" data-i18n="hero.flySpeech">嗡嗡嗡</div>
+          <div id="home-fly" class="hero-fly" aria-hidden="true"></div>
+          <div class="opponent-card">
+            <span class="opponent-label" data-i18n="hero.opponentLabel">你的对手</span>
+            <strong data-i18n="hero.opponentName">果蝇脑</strong>
+            <span data-i18n="hero.opponentMeta">果蝇脑简化版 · 14 维输入 · 48 个隐藏神经元 · 0 条交易经验</span>
+          </div>
+          <span class="stage-stamp" aria-hidden="true">NO EXPERIENCE<br>ALL CONFIDENCE</span>
+        </div>
       </div>
-      <ul id="market-list" class="card-list"></ul>
+
+      <div class="screen-head market-head">
+        <div>
+          <p class="section-index" aria-hidden="true">01 / MARKET</p>
+          <h1 id="market-heading" data-i18n="market.heading">选择你的战场</h1>
+          <p class="hint" data-i18n="market.hint">两个市场玩法相同，交易规则不同。进度按市场分开保存。</p>
+        </div>
+        <span class="scroll-cue" data-i18n="hero.scrollHint">选择一个市场，开始你的 40 天</span>
+      </div>
+      <ul id="market-list" class="card-list market-grid"></ul>
     </section>
 
     <section id="scenario-screen" class="screen" aria-labelledby="scenario-heading" hidden>
       <div class="screen-head">
-        <button type="button" id="back-to-markets">← 返回市场选择</button>
-        <h1 id="scenario-heading">选择场景</h1>
+        <button type="button" id="back-to-markets" class="back-button">← <span data-i18n="app.backMarkets">返回市场选择</span></button>
+        <p class="section-index" aria-hidden="true">02 / SCENARIO</p>
+        <h1 id="scenario-heading" data-i18n="scenario.heading">选择历史剧本</h1>
         <p id="market-hint" class="hint"></p>
       </div>
-      <ul id="scenario-list" class="card-list"></ul>
+      <ul id="scenario-list" class="card-list scenario-grid"></ul>
     </section>
 
     <section id="level-screen" class="screen" aria-labelledby="level-scenario-title" hidden>
       <div class="screen-head">
-        <button type="button" id="back-to-scenarios">← 返回场景选择</button>
+        <button type="button" id="back-to-scenarios" class="back-button">← <span data-i18n="app.backScenarios">返回场景选择</span></button>
         <p id="level-progress" class="kicker"></p>
         <h1 id="level-scenario-title"></h1>
         <p id="level-basis" class="hint"></p>
-        <p id="level-benchmark" class="hint"></p>
+        <p id="level-benchmark" class="hint benchmark-line"></p>
       </div>
-      <p class="hint">关卡按顺序开放：完成上一关后才能进入下一关。进度只保存在本页，刷新即清空。</p>
-      <ul id="level-list" class="card-list"></ul>
+      <p class="hint level-order" data-i18n="level.orderHint">关卡按顺序开放：完成上一关后才能进入下一关。进度只保存在本页，刷新即清空。</p>
+      <div id="level-mode-bar" class="level-mode-bar" hidden>
+        <span id="level-mode-text" class="hint"></span>
+        <button type="button" id="level-mode-switch" class="mode-switch-btn" data-i18n="level.switchMode">切换模式 / 重做问卷</button>
+      </div>
+      <ul id="level-list" class="card-list level-grid"></ul>
       <p id="level-message" class="message" role="alert"></p>
     </section>
 
     <main id="game" class="game" hidden>
-      <section class="level-bar" aria-label="关卡信息">
+      <section class="level-bar" aria-label="关卡信息" data-i18n-aria="game.levelInfo">
         <div class="level-bar-row">
           <p class="kicker"><span id="market-label"></span><span id="level-label"></span></p>
-          <button type="button" id="back-to-levels">返回关卡列表</button>
+          <button type="button" id="back-to-levels" class="back-button"><span data-i18n="game.backLevels">返回关卡列表</span></button>
         </div>
-        <p class="hint">返回后本局未完成，进度不保存。</p>
-        <h1 id="scenario-title"></h1>
-        <p id="day-label" class="day-label"></p>
+        <p class="hint" data-i18n="game.backLevelHint">返回后本局未完成，进度不保存。</p>
+        <div class="game-title-row">
+          <div>
+            <h1 id="scenario-title"></h1>
+            <p id="day-label" class="day-label"></p>
+          </div>
+          <div class="game-opponent">
+            <div id="game-fly-avatar" class="game-fly-avatar" aria-hidden="true"></div>
+            <span data-i18n="game.opponent">果蝇脑对手</span>
+          </div>
+        </div>
       </section>
 
-      <section class="scoreboard" aria-label="比分">
-        <div class="score-cell">
-          <span class="label">玩家资产</span>
+      <section class="scoreboard" aria-label="比分" data-i18n-aria="game.score">
+        <div class="score-cell player-cell">
+          <span class="label" data-i18n="game.playerEquity">玩家资产</span>
           <strong id="player-equity" class="num"></strong>
+          <span id="player-return" class="score-sub num"></span>
+          <span class="score-avatar" aria-hidden="true">YOU</span>
         </div>
-        <div class="score-cell">
-          <span class="label">果蝇资产</span>
+        <div class="score-cell fly-cell">
+          <span class="label" data-i18n="game.flyEquity">果蝇脑资产</span>
           <strong id="fly-equity" class="num"></strong>
+          <span id="fly-return" class="score-sub num"></span>
+          <span class="score-avatar" aria-hidden="true">BRAIN</span>
         </div>
-        <div class="score-cell">
-          <span class="label">差额（玩家 − 果蝇）</span>
+        <div class="score-cell gap-cell">
+          <span class="label" data-i18n="game.gap">差额（玩家 − 果蝇脑）</span>
           <strong id="gap" class="num"></strong>
+          <span id="gap-pct" class="score-sub num"></span>
           <span id="leader" class="leader"></span>
         </div>
-        <div class="score-cell">
-          <span class="label">当前交易日</span>
+        <div class="score-cell date-cell">
+          <span class="label" data-i18n="game.currentDate">当前交易日</span>
           <strong id="current-date" class="num"></strong>
         </div>
       </section>
+
+      <aside id="game-hud" class="game-hud" aria-live="off" hidden>
+        <div class="hud-date"><strong id="hud-date" class="num"></strong><span id="hud-day"></span></div>
+        <div class="hud-timer" role="timer" aria-live="off">
+          <span data-i18n="trade.timerLabel">本日决策倒计时</span>
+          <div class="hud-track"><span id="hud-timer-progress"></span></div>
+          <strong id="hud-timer-seconds" class="num">60</strong>
+          <button type="button" id="timer-toggle" class="timer-toggle" aria-pressed="true" data-i18n="hud.timerOn" data-i18n-aria="hud.timerToggleAria">60s 限时</button>
+        </div>
+        <div class="hud-fly"><span class="hud-dot" aria-hidden="true"></span><span id="hud-fly-status"></span></div>
+        <div class="hud-pnl"><span id="hud-player-pnl" class="num"></span><span id="hud-gap" class="num"></span></div>
+      </aside>
 
       <section id="finish" class="finish" hidden></section>
 
       <div class="grid">
         <div class="main-column">
           <section class="panel chart" aria-labelledby="chart-title">
-            <h2 id="chart-title">价格走势</h2>
+            <div class="panel-head"><span class="panel-index" aria-hidden="true">A</span><h2 id="chart-title" data-i18n="chart.title">价格走势</h2></div>
+            <div id="indicator-controls" class="indicator-controls" role="group" aria-label="技术指标" data-i18n-aria="indicator.controls">
+              <button type="button" data-indicator="ma" aria-pressed="true" data-i18n-aria="indicator.ma">MA</button>
+              <button type="button" data-indicator="volume" aria-pressed="true" data-i18n-aria="indicator.volume">VOL</button>
+              <button type="button" data-indicator="rsi" aria-pressed="true" data-i18n-aria="indicator.rsi">RSI</button>
+              <button type="button" data-indicator="macd" aria-pressed="false" data-i18n-aria="indicator.macd">MACD</button>
+              <button type="button" data-indicator="bollinger" aria-pressed="false" data-i18n-aria="indicator.bollinger">BOLL</button>
+            </div>
             <div id="chart-body"></div>
+            <div class="equity-strip">
+              <div class="equity-strip-head">
+                <h3 data-i18n="chart.equityTitle">资产收益率对比（玩家 vs 果蝇脑）</h3>
+                <ul class="legend equity-legend">
+                  <li><span class="swatch equity-player"></span><span data-i18n="chart.equityPlayer">玩家</span></li>
+                  <li><span class="swatch equity-fly"></span><span data-i18n="chart.equityFly">果蝇脑</span></li>
+                </ul>
+              </div>
+              <div id="equity-chart-body"></div>
+            </div>
           </section>
 
           <section class="panel stocks" aria-labelledby="stocks-title">
-            <h2 id="stocks-title">股票池（100 只）</h2>
+            <div class="panel-head"><span class="panel-index" aria-hidden="true">B</span><h2 id="stocks-title" data-i18n="stocks.title">股票池（100 只）</h2></div>
+            <div class="stock-search">
+              <label for="stock-search" data-i18n="stocks.search">搜索代码或公司</label>
+              <input id="stock-search" type="search" data-i18n-placeholder="stocks.searchPlaceholder" placeholder="输入 AAPL / 苹果">
+            </div>
+            <div class="stocks-toolbar">
+              <div id="stock-filters" class="stocks-pills" role="group">
+                <button type="button" data-stock-filter="all" aria-pressed="true">全部 (100)</button>
+                <button type="button" data-stock-filter="player" aria-pressed="false">我的持仓 (0)</button>
+                <button type="button" data-stock-filter="fly" aria-pressed="false">果蝇持仓 (0)</button>
+              </div>
+              <div id="stock-sort" class="stocks-pills" role="group">
+                <button type="button" data-stock-sort="default" aria-pressed="true" data-i18n="stocks.sortDefault">默认顺序</button>
+                <button type="button" data-stock-sort="gain" aria-pressed="false" data-i18n="stocks.sortGain">涨幅 ↓</button>
+                <button type="button" data-stock-sort="loss" aria-pressed="false" data-i18n="stocks.sortLoss">跌幅 ↓</button>
+              </div>
+            </div>
             <p id="stocks-hint" class="hint">点击代码选中股票。价格为复权收盘，成交和估值都按这个价格计算。</p>
             <div class="table-scroll">
               <table>
                 <thead>
                   <tr>
-                    <th scope="col">代码</th>
+                    <th scope="col" data-i18n="stocks.code">代码 / 公司</th>
                     <th scope="col" class="num" id="stock-price-head">复权收盘</th>
                     <th scope="col" class="num" id="stock-change-head">当日涨跌</th>
-                    <th scope="col" class="num">玩家持仓</th>
-                    <th scope="col" class="num">果蝇持仓</th>
+                    <th scope="col" class="num" data-i18n="stocks.playerHolding">玩家持仓</th>
+                    <th scope="col" class="num" data-i18n="stocks.flyHolding">果蝇脑持仓</th>
                   </tr>
                 </thead>
                 <tbody id="stock-rows"></tbody>
               </table>
             </div>
           </section>
+
+          <section class="panel detail" aria-labelledby="detail-title">
+            <div class="panel-head"><span class="panel-index" aria-hidden="true">C</span><h2 id="detail-title" data-i18n="detail.title">选中股票</h2></div>
+            <div id="detail-body"></div>
+          </section>
         </div>
 
         <div class="side-column">
           <section class="panel trade" aria-labelledby="trade-title">
-            <h2 id="trade-title">你的操作</h2>
-            <div class="field">
-              <label for="order-symbol" class="label">股票</label>
-              <select id="order-symbol"></select>
+            <div class="panel-head"><span class="panel-index" aria-hidden="true">D</span><h2 id="trade-title" data-i18n="trade.title">你的操作</h2></div>
+            <div id="decision-timer" class="decision-timer" role="timer" aria-live="off" hidden>
+              <div class="timer-head"><span data-i18n="trade.timerLabel">本日决策倒计时</span><strong id="timer-seconds" class="num">60</strong></div>
+              <div class="timer-track"><span id="timer-progress"></span></div>
+              <p class="hint" data-i18n="trade.timerHint">确认操作后重新计时；超时自动推进，未确认则按“今日不操作”处理。</p>
             </div>
-            <div class="field">
-              <span class="label" id="side-label">方向</span>
-              <div class="segmented" role="group" aria-labelledby="side-label">
-                <button type="button" data-side="buy" aria-pressed="true">买入</button>
-                <button type="button" data-side="sell" aria-pressed="false">卖出</button>
+            <aside id="fly-companion" class="fly-companion thinking" aria-live="polite" hidden>
+              <div class="companion-speech"><span id="companion-speech">嗡嗡嗡…</span></div>
+              <div class="companion-orbit" aria-hidden="true"><i></i><i></i><i></i></div>
+              <div id="companion-mascot" class="companion-mascot" aria-hidden="true"></div>
+              <div class="brain-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="companion-status"><span class="companion-dot"></span><span id="companion-status">正在扫描 100 只股票</span></div>
+            </aside>
+            <div id="fly-brief" class="fly-brief">
+              <span id="fly-brief-text" class="hint" data-i18n="fly.briefWaiting">果蝇脑就绪：锁定今日操作后，这里显示它的收盘动作。</span>
+              <a href="#fly-cockpit" class="fly-brief-link" data-i18n="fly.inspectNeural">查看神经图 ↓</a>
+            </div>
+            <div id="trade-tabs" class="segmented trade-tabs" role="group">
+              <button type="button" data-trade-tab="manual" aria-pressed="true" data-i18n="trade.tabManual">手动下单</button>
+              <button type="button" data-trade-tab="strategy" aria-pressed="false" data-i18n="trade.tabStrategy">策略托管</button>
+            </div>
+            <div id="trade-pane-manual" class="trade-pane">
+              <p class="selected-stock"><span data-i18n="trade.selected">当前标的</span><strong id="selected-stock"></strong></p>
+              <div class="field">
+                <span class="label" id="side-label" data-i18n="trade.side">方向</span>
+                <div class="segmented" role="group" aria-labelledby="side-label">
+                  <button type="button" data-side="buy" aria-pressed="true" data-i18n="trade.buy">买入</button>
+                  <button type="button" data-side="sell" aria-pressed="false" data-i18n="trade.sell">卖出</button>
+                </div>
+              </div>
+              <div class="field">
+                <span class="label" id="fraction-label" data-i18n="trade.fraction">比例</span>
+                <div class="segmented" role="group" aria-labelledby="fraction-label">
+                  <button type="button" data-fraction="0.25" aria-pressed="true">25%</button>
+                  <button type="button" data-fraction="0.5" aria-pressed="false">50%</button>
+                  <button type="button" data-fraction="1" aria-pressed="false">100%</button>
+                </div>
+                <p class="hint" data-i18n="trade.fractionHint">买入按可用现金的比例，卖出按当前持仓的比例。每个交易日只能确认一笔操作。</p>
+              </div>
+              <p id="lot-hint" class="hint" hidden></p>
+              <p id="draft-preview" class="preview" aria-live="polite"></p>
+              <div class="actions">
+                <button type="button" id="confirm-order" class="primary" data-i18n="trade.confirm">确认买卖</button>
+                <div class="hold-actions">
+                  <button type="button" id="confirm-hold" data-i18n="trade.hold">今日不操作并推进</button>
+                  <button type="button" id="hold-3-days" data-i18n="trade.hold3">观望 3 天</button>
+                </div>
               </div>
             </div>
-            <div class="field">
-              <span class="label" id="fraction-label">比例</span>
-              <div class="segmented" role="group" aria-labelledby="fraction-label">
-                <button type="button" data-fraction="0.25" aria-pressed="true">25%</button>
-                <button type="button" data-fraction="0.5" aria-pressed="false">50%</button>
-                <button type="button" data-fraction="1" aria-pressed="false">100%</button>
+            <div id="trade-pane-strategy" class="trade-pane" hidden>
+              <div class="strategy-panel">
+                <div class="field">
+                  <span class="label" id="strategy-label" data-i18n="strategy.title">选择策略</span>
+                  <div class="strategy-cards" id="strategy-cards" role="group" aria-labelledby="strategy-label">
+                    <button type="button" data-strategy="trend" aria-pressed="true" data-i18n="strategy.trend">趋势追击</button>
+                    <button type="button" data-strategy="reversal" aria-pressed="false" data-i18n="strategy.reversal">超跌反弹</button>
+                    <button type="button" data-strategy="balanced" aria-pressed="false" data-i18n="strategy.balanced">均衡组合</button>
+                    <button type="button" data-strategy="cash" aria-pressed="false" data-i18n="strategy.cash">躺平现金</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <span class="label" id="risk-label" data-i18n="strategy.risk">总仓位</span>
+                  <div class="segmented" id="risk-segmented" role="group" aria-labelledby="risk-label">
+                    <button type="button" data-risk="steady" aria-pressed="false" data-i18n="strategy.steady">稳健 40%</button>
+                    <button type="button" data-risk="balanced" aria-pressed="true" data-i18n="strategy.balancedRisk">均衡 75%</button>
+                    <button type="button" data-risk="aggressive" aria-pressed="false" data-i18n="strategy.aggressive">激进 100%</button>
+                  </div>
+                </div>
+                <div class="actions strategy-actions">
+                  <button type="button" id="confirm-strategy" class="primary" data-i18n="strategy.confirmToday">确认今日策略</button>
+                  <button type="button" id="auto-toggle" aria-pressed="false" data-i18n="strategy.autoStart">一键自动跑本关</button>
+                </div>
+                <button type="button" id="open-survey" class="survey-link-btn" data-i18n="trade.openSurvey">填写 10 题性格问卷</button>
+                <p id="strategy-preview" class="preview" aria-live="polite"></p>
               </div>
-              <p class="hint">买入按可用现金的比例，卖出按当前持仓的比例。每个交易日只能确认一笔操作。</p>
-            </div>
-            <p id="lot-hint" class="hint" hidden></p>
-            <p id="draft-preview" class="preview" aria-live="polite"></p>
-            <div class="actions">
-              <button type="button" id="confirm-order">确认买卖</button>
-              <button type="button" id="confirm-hold">今日不操作</button>
             </div>
             <p id="decision-text" class="decision"></p>
-            <button type="button" id="lock-button" class="primary lock" disabled>锁定并推进一天</button>
+            <button type="button" id="lock-button" class="primary lock" disabled data-i18n="trade.lock">锁定并推进一天</button>
             <p id="message" class="message" role="alert"></p>
           </section>
 
-          <section class="panel detail" aria-labelledby="detail-title">
-            <h2 id="detail-title">选中股票</h2>
-            <div id="detail-body"></div>
-          </section>
-
-          <section class="panel fly" aria-labelledby="fly-title">
-            <h2 id="fly-title">果蝇</h2>
-            <div id="fly-body"></div>
-            <h3>简化神经网络活动</h3>
-            <div id="neural-body"></div>
-          </section>
-
           <section class="panel log" aria-labelledby="log-title">
-            <h2 id="log-title">操作记录</h2>
+            <div class="panel-head"><span class="panel-index" aria-hidden="true">E</span><h2 id="log-title" data-i18n="log.title">操作记录</h2></div>
             <ol id="log-list" class="log-list"></ol>
           </section>
         </div>
       </div>
+
+      <section id="fly-cockpit" class="panel fly" aria-labelledby="fly-title">
+        <div class="panel-head fly-panel-head"><span class="panel-index" aria-hidden="true">F</span><h2 id="fly-title" data-i18n="fly.title">果蝇脑驾驶舱</h2><span class="live-dot">LIVE</span></div>
+        <div id="fly-stage" class="fly-panel-stage" aria-hidden="true"></div>
+        <div id="fly-body"></div>
+        <h3 data-i18n="neural.mapTitle">果蝇脑神经信号</h3>
+        <div id="neural-body"></div>
+      </section>
     </main>
+  </div>
+
+  <div id="profile-modal" class="profile-modal" hidden>
+    <form id="profile-form" class="profile-dialog" aria-labelledby="profile-title">
+      <div id="mode-choice-panel" class="mode-choice-panel" hidden>
+        <div class="panel-head"><span class="panel-index" aria-hidden="true">01</span><h2 data-i18n="mode.title">选择你的出战方式</h2></div>
+        <p class="hint" data-i18n="mode.intro">两种玩法都可以随时切换，所有关卡与规则完全相同。</p>
+        <div class="mode-grid">
+          <div class="mode-card mode-card--manual">
+            <span class="tag" data-i18n="mode.manualBadge">推荐体验</span>
+            <strong data-i18n="mode.manualTitle">纯手动操盘</strong>
+            <p class="hint" data-i18n="mode.manualDesc">自己看 K 线、选股、决定买卖或观望，和果蝇脑正面硬刚。</p>
+            <button type="button" id="choose-manual-mode" class="primary" data-i18n="mode.manualCta">纯手动开打（跳过问卷）</button>
+          </div>
+          <div class="mode-card mode-card--auto">
+            <span class="tag" data-i18n="mode.autoBadge">10 题生成分身</span>
+            <strong data-i18n="mode.autoTitle">性格调研 · 自动托管</strong>
+            <p class="hint" data-i18n="mode.autoDesc">花 30 秒做完交易性格问卷，让策略分身按果蝇同款节奏自动跑完关卡。</p>
+            <button type="button" id="choose-auto-mode" data-i18n="mode.autoCta">填写问卷开启托管</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="survey-fields">
+        <div class="panel-head"><span class="panel-index" aria-hidden="true">?</span><h2 id="profile-title" data-i18n="profile.title">开局画像问卷</h2></div>
+        <p class="hint" data-i18n="profile.intro">没有标准答案。选最像你的一面，我们把它变成交易策略，看看你能不能打赢果蝇脑。</p>
+        <p id="profile-legacy-hint" class="hint" data-i18n="profile.legacyHint" hidden>已读取你之前的策略画像，但旧版本未保存逐题答案，请重新选择各题。</p>
+
+      <fieldset>
+        <legend data-i18n="profile.riskQuestion">1. 市场暴跌时，你更能接受哪种情况？</legend>
+        <label><input type="radio" name="risk" value="steady" required><span data-i18n="profile.riskSteady">少亏一点，宁愿少赚</span></label>
+        <label><input type="radio" name="risk" value="balanced"><span data-i18n="profile.riskBalanced">波动可以有，但别太离谱</span></label>
+        <label><input type="radio" name="risk" value="aggressive"><span data-i18n="profile.riskAggressive">想赚大钱，波动我扛得住</span></label>
+      </fieldset>
+
+      <fieldset>
+        <legend data-i18n="profile.styleQuestion">2. 哪个画面最让你手痒？</legend>
+        <label><input type="radio" name="style" value="trend" required><span data-i18n="profile.styleTrend">连续上涨，想追上去</span></label>
+        <label><input type="radio" name="style" value="reversal"><span data-i18n="profile.styleReversal">大跌后，想抄底</span></label>
+        <label><input type="radio" name="style" value="balanced"><span data-i18n="profile.styleBalanced">分散一点，别把鸡蛋放一个篮子里</span></label>
+        <label><input type="radio" name="style" value="cash"><span data-i18n="profile.styleCash">都不想选，先拿着现金</span></label>
+      </fieldset>
+
+      <fieldset>
+        <legend data-i18n="profile.frequencyQuestion">3. 你大概多久会看一次盘？</legend>
+        <label><input type="radio" name="frequency" value="high" required><span data-i18n="profile.frequencyHigh">天天看，手痒就动手</span></label>
+        <label><input type="radio" name="frequency" value="medium"><span data-i18n="profile.frequencyMedium">隔几天看一次</span></label>
+        <label><input type="radio" name="frequency" value="low"><span data-i18n="profile.frequencyLow">尽量少操作</span></label>
+      </fieldset>
+
+      <fieldset>
+        <legend data-i18n="profile.signalQuestion">4. 你最相信哪种买入信号？</legend>
+        <label><input type="radio" name="signal" value="momentum" required><span data-i18n="profile.signalMomentum">动量突破：连续上涨就跟上</span></label>
+        <label><input type="radio" name="signal" value="oversold"><span data-i18n="profile.signalOversold">RSI 超卖：跌多了想买</span></label>
+        <label><input type="radio" name="signal" value="value"><span data-i18n="profile.signalValue">低波动：先稳住再说</span></label>
+        <label><input type="radio" name="signal" value="relative"><span data-i18n="profile.signalRelative">相对强弱：挑同类里跑赢大盘的</span></label>
+      </fieldset>
+
+      <fieldset>
+        <legend data-i18n="profile.stopQuestion">5. 买错后，你通常怎么恢复？</legend>
+        <label><input type="radio" name="stop" value="hard" required><span data-i18n="profile.stopHard">触发止损就走，不恋战</span></label>
+        <label><input type="radio" name="stop" value="manual"><span data-i18n="profile.stopManual">感觉不对再走</span></label>
+        <label><input type="radio" name="stop" value="hold"><span data-i18n="profile.stopHold">扛住等反弹</span></label>
+      </fieldset>
+
+      <fieldset>
+        <legend data-i18n="profile.targetQuestion">6. 这局你最想达到什么目标？</legend>
+        <label><input type="radio" name="target" value="preserve" required><span data-i18n="profile.targetPreserve">先保住本金</span></label>
+        <label><input type="radio" name="target" value="beat"><span data-i18n="profile.targetBeat">跑赢大盘就好</span></label>
+        <label><input type="radio" name="target" value="double"><span data-i18n="profile.targetDouble">收益越高越好</span></label>
+      </fieldset>
+
+      <fieldset>
+        <legend data-i18n="profile.speedQuestion">7. 做决定时，你通常是什么节奏？</legend>
+        <label><input type="radio" name="speed" value="fast" required><span data-i18n="profile.speedFast">快枪手，看到机会就动手</span></label>
+        <label><input type="radio" name="speed" value="medium"><span data-i18n="profile.speedMedium">看几分钟再定</span></label>
+        <label><input type="radio" name="speed" value="slow"><span data-i18n="profile.speedSlow">想透了才动手</span></label>
+      </fieldset>
+
+      <fieldset>
+        <legend data-i18n="profile.volatilityQuestion">8. 对盘面上下波动的感受？</legend>
+        <label><input type="radio" name="volatility" value="fun" required><span data-i18n="profile.volatilityFun">有点刺激</span></label>
+        <label><input type="radio" name="volatility" value="neutral"><span data-i18n="profile.volatilityNeutral">无所谓</span></label>
+        <label><input type="radio" name="volatility" value="panic"><span data-i18n="profile.volatilityPanic">心慌，想躲开</span></label>
+      </fieldset>
+
+      <fieldset>
+        <legend data-i18n="profile.feeQuestion">9. 交易成本和换手率？</legend>
+        <label><input type="radio" name="fee" value="minimize" required><span data-i18n="profile.feeMinimize">越少越好</span></label>
+        <label><input type="radio" name="fee" value="okay"><span data-i18n="profile.feeOkay">适中就好</span></label>
+        <label><input type="radio" name="fee" value="ignore"><span data-i18n="profile.feeIgnore">无所谓，机会重要</span></label>
+      </fieldset>
+
+      <fieldset>
+        <legend data-i18n="profile.painQuestion">10. 你最痛恨哪种亏损？</legend>
+        <label><input type="radio" name="pain" value="missing" required><span data-i18n="profile.painMissing">牛股起飞，我没上车</span></label>
+        <label><input type="radio" name="pain" value="high"><span data-i18n="profile.painHigh">追高被套</span></label>
+        <label><input type="radio" name="pain" value="volatility"><span data-i18n="profile.painVolatility">账户上下乱跳，心态被带崩</span></label>
+        <label><input type="radio" name="pain" value="cash"><span data-i18n="profile.painCash">长期横盘，现金闲置</span></label>
+      </fieldset>
+
+        <div class="actions profile-actions">
+          <button type="submit" class="primary" data-i18n="profile.start">生成策略并开打</button>
+          <button type="button" id="switch-manual-in-modal" hidden data-i18n="profile.switchManual">改为纯手动模式</button>
+          <button type="button" id="profile-cancel" data-i18n="profile.later">稍后再说</button>
+        </div>
+      </div>
+    </form>
   </div>
 
   <script type="module" src="src/main.js"></script>
