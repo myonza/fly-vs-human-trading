@@ -15,9 +15,9 @@
     </a>
     <p class="tagline" data-i18n="app.tagline">今天，你能跑赢一只果蝇的脑吗？虚拟资金，不构成投资建议。</p>
     <div class="topbar-controls">
-      <button type="button" id="sound-toggle" class="sound-toggle" aria-pressed="true" aria-label="关闭配乐与音效">
+      <button type="button" id="sound-toggle" class="sound-toggle" aria-pressed="true" aria-label="声音已开启，点击静音配乐与音效" title="声音已开启，点击静音配乐与音效">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path class="sound-wave" d="M16 8c1.6 1.1 1.6 6.9 0 8M19 5c3.2 2.6 3.2 11.4 0 14"/></svg>
-        <span id="sound-label">声音：开</span>
+        <span id="sound-label">声音：开 · 点此静音</span>
       </button>
       <button type="button" id="reset-profile" class="reset-profile" hidden data-i18n="profile.reset">重新填写画像</button>
       <div class="language-switch" role="group" aria-label="界面语言" data-i18n-aria="app.language">
@@ -37,7 +37,7 @@
           <li data-i18n="rules.how2">玩家与果蝇脑对手各持 100,000 虚拟资金（美股为美元，A 股为人民币），使用同一股票池、同一成交价和同一手续费规则。</li>
           <li data-i18n="rules.how3">每个交易日确认买入、卖出或今日不操作，然后锁定并推进一天。买卖按当日成交价成交，比例为可用现金或当前持仓的 25%、50%、100%。</li>
           <li data-i18n="rules.how4">果蝇脑在玩家锁定后才显示当日动作。每 3 个交易日调仓一次，最多持有 3 只，等权；没有正分股票时空仓。</li>
-          <li data-i18n="rules.how5">关卡共 40 个交易日。终点不再开新仓，按最后收盘价比较总资产。总资产更高者胜，完全相等为平局。</li>
+          <li data-i18n="rules.how5">关卡共 40 个交易日。第 40 个交易日锁定后即按当日收盘价比较总资产。总资产更高者胜，完全相等为平局。</li>
           <li data-i18n="rules.how6">每个场景分为 3 关。第 1 关默认开放，完成后才能进入下一关；已完成的关卡可以重玩。</li>
           <li data-i18n="rules.timer">每个交易日默认有 60 秒决策倒计时，确认操作后重新计时，可在顶部状态栏随时关闭或重开限时。超时后会自动推进；已确认的操作会执行，未确认则按“今日不操作”处理。</li>
         </ol>
@@ -240,6 +240,7 @@
           <div class="hud-track"><span id="hud-timer-progress"></span></div>
           <strong id="hud-timer-seconds" class="num">60</strong>
           <button type="button" id="timer-toggle" class="timer-toggle" aria-pressed="true" data-i18n="hud.timerOn" data-i18n-aria="hud.timerToggleAria">60s 限时</button>
+          <p id="hud-timer-note" class="hud-timer-note" data-i18n="hud.timerNoteOn">超时自动推进：已确认则执行，未确认按「今日不操作」</p>
         </div>
         <div class="hud-fly"><span class="hud-dot" aria-hidden="true"></span><span id="hud-fly-status"></span></div>
         <div class="hud-pnl"><span id="hud-player-pnl" class="num"></span><span id="hud-gap" class="num"></span></div>
@@ -386,6 +387,7 @@
                   <button type="button" id="confirm-strategy" class="primary" data-i18n="strategy.confirmToday">确认今日策略</button>
                   <button type="button" id="auto-toggle" aria-pressed="false" data-i18n="strategy.autoStart">一键自动跑本关</button>
                 </div>
+                <p id="strategy-scope-status" class="hint strategy-scope" data-i18n="strategy.scopeIdle">生效范围：「确认今日策略」仅管今天；「一键自动跑本关」会每 3 个交易日自动调仓并持续推进至本关结束。</p>
                 <button type="button" id="open-survey" class="survey-link-btn" data-i18n="trade.openSurvey">填写 10 题性格问卷</button>
                 <p id="strategy-preview" class="preview" aria-live="polite"></p>
               </div>

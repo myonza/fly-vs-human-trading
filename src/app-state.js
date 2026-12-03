@@ -13,10 +13,10 @@
  * 一个交易日的流程：
  *   1. 界面显示截至当日收盘的数据。
  *   2. 玩家确认本日操作（chooseOrder 或 chooseHold）。确认前可用 previewOrder 试算，不改变状态。
- *   3. 锁定并推进（lockAndAdvance）：按当日成交价执行玩家操作；果蝇在调仓日计算并调仓；然后推进到下一交易日。
- *   4. 推进到关卡终点后结束。终点不交易，按终点收盘价估值。
+ *   3. 锁定并推进（lockAndAdvance）：按当日成交价执行玩家操作；果蝇在调仓日计算并调仓；然后进入下一交易日。
+ *   4. 第 40 个交易日锁定并按当日收盘价估值后即结束结算（共 40 个净值点）；终点后不再交易。
  *
- * 果蝇口径与 src/fly-level.js 的 runFlyLevel 相同：从关卡起点每 3 个交易日调仓，最多 3 只，等权，终点前调仓。
+ * 果蝇口径：从关卡起点每 3 个交易日调仓，最多 3 只，等权，第 40 个交易日（结算日）只估值不调仓。
  * 每个调仓日，当日停牌的股票不参与选股，并以当日停牌标记传给引擎。
  */
 import { FEATURE_NAMES, computeFeatures, decideTargets, forward, prepareInput, scoreStocks } from './fly-model.js';
@@ -235,6 +235,8 @@ export function createLevelGame({
   }
   assertRulesMatchData(data.rules, rules);
   const { startIndex, endIndex } = resolveLevel(data.dates, level);
+  /** 第 40 个交易日（终点结算日）的下标。endIndex 为下一关起点（startIndex + 40），实际共 40 个交易日：startIndex .. settleIndex。 */
+  const settleIndex = endIndex - 1;
 
   const { dates, pool: symbols } = data;
   const names = data.names ?? {};
@@ -243,7 +245,7 @@ export function createLevelGame({
   /** 成交价：trade_raw 取不复权收盘价，adjclose 取后复权价（美股）。 */
   const tradeOf = (row) => (basis === 'trade_raw' ? row.close : row.adjclose);
 
-  let day = startIndex;
+  let step = 0;
   let player = settledAt(createAccount(initialCash), startIndex);
   let fly = settledAt(createAccount(initialCash), startIndex);
   /** @type {null | { type: 'hold' } | { type: 'order', order: object, preview: object } | { type: 'strategy', strategy: string, risk: string, targets: object, preview: object }} */
@@ -256,7 +258,8 @@ export function createLevelGame({
   const playerCurve = [];
   const flyCurve = [];
 
-  const isFinished = () => day >= endIndex;
+  const isFinished = () => step >= LEVEL_DAYS;
+  const currentDayIndex = () => Math.min(startIndex + step, settleIndex);
 
   /** 第 t 天的引擎日上下文（见 trading-engine.js 文件头）。美股规则只读取 date 与 suspended。 */
   function dayContextAt(t) {
@@ -323,11 +326,11 @@ export function createLevelGame({
     return { ok: false, reason: { code, message } };
   }
 
-  /** 果蝇在第 t 天收盘的动作。非调仓日只返回持仓。 */
+  /** 果蝇在第 t 天收盘的动作。非调仓日及终点结算日只返回持仓。 */
   function flyStep(t) {
     const date = dates[t];
     const valuation = valuationPricesAt(t);
-    if ((t - startIndex) % REBALANCE_EVERY !== 0) {
+    if (t >= settleIndex || (t - startIndex) % REBALANCE_EVERY !== 0) {
       return { date, rebalanced: false, picks: [], trades: [], holdings: holdingsOf(fly, valuation) };
     }
     const scores = scoreStocks(computeFeatures(rowsUpTo(t), t), model);
@@ -346,10 +349,11 @@ export function createLevelGame({
 
   /** 用于界面预览和确认。不修改状态。 */
   function previewOrder(order) {
+    const t = currentDayIndex();
     const { symbol, side, fraction } = order ?? {};
-    const result = applyPlayerOrder(player, { symbol, side, fraction }, tradePricesAt(day), rules, {
+    const result = applyPlayerOrder(player, { symbol, side, fraction }, tradePricesAt(t), rules, {
       isLastDay: isFinished(),
-      day: dayContextAt(day),
+      day: dayContextAt(t),
     });
     if (!result.ok) return { ok: false, reason: result.reason };
     const { price, shares, notional, fee } = result.trade;
@@ -381,8 +385,9 @@ export function createLevelGame({
 
   function chooseStrategy() {
     if (isFinished()) return rejectWith(REJECT.LEVEL_ENDED, '关卡已结束，请查看结算');
-    const features = computeFeatures(rowsUpTo(day), day);
-    const excluded = suspendedAt(rowsBySymbol, day);
+    const t = currentDayIndex();
+    const features = computeFeatures(rowsUpTo(t), t);
+    const excluded = suspendedAt(rowsBySymbol, t);
     const weights = buildStrategyTargets({
       features,
       symbols,
@@ -391,9 +396,9 @@ export function createLevelGame({
       excluded,
     });
     const targets = Object.fromEntries(symbols.map((symbol, index) => [symbol, weights[index]]));
-    const preview = rebalance(player, targets, tradePricesAt(day), rules, {
+    const preview = rebalance(player, targets, tradePricesAt(t), rules, {
       isLastDay: false,
-      day: dayContextAt(day),
+      day: dayContextAt(t),
     });
     const picks = symbols
       .map((symbol, index) => ({ symbol, weight: weights[index] }))
@@ -414,7 +419,7 @@ export function createLevelGame({
     if (isFinished()) return rejectWith(REJECT.LEVEL_ENDED, '关卡已结束，请查看结算');
     if (decision === null) return rejectWith(DECISION_REQUIRED, '请先确认本日操作：买入、卖出或今日不操作');
 
-    const t = day;
+    const t = currentDayIndex();
     let playerAction = { type: 'hold' };
     if (decision.type === 'order') {
       const result = applyPlayerOrder(player, decision.order, tradePricesAt(t), rules, {
@@ -470,13 +475,15 @@ export function createLevelGame({
       });
     }
 
-    lastLock = { date: dates[t], dayIndex: t, dayNumber: t - startIndex + 1, player: playerAction, fly: flyAction };
+    lastLock = { date: dates[t], dayIndex: t, dayNumber: step + 1, player: playerAction, fly: flyAction };
     recordEquity(valuationPricesAt(t));
     decision = null;
-    day = t + 1;
-    player = settledAt(player, day);
-    fly = settledAt(fly, day);
-    if (isFinished()) recordEquity(valuationPricesAt(day));
+    step += 1;
+    if (!isFinished()) {
+      const nextDay = startIndex + step;
+      player = settledAt(player, nextDay);
+      fly = settledAt(fly, nextDay);
+    }
     return { ok: true };
   }
 
@@ -536,7 +543,7 @@ export function createLevelGame({
       feeNote: feeNoteOf(rules),
       benchmark: entry.benchmark ?? null,
       equityCurve: {
-        dates: dates.slice(startIndex, endIndex + 1),
+        dates: dates.slice(startIndex, settleIndex + 1),
         player: [...playerCurve],
         fly: [...flyCurve],
         initialCash,
@@ -563,7 +570,7 @@ export function createLevelGame({
 
   /** 截至当前交易日（含）的双方净值序列，不包含未来日期。 */
   function equityCurveView(playerEquity, flyEquity) {
-    const end = Math.min(day, endIndex);
+    const end = currentDayIndex();
     const viewDates = dates.slice(startIndex, end + 1);
     if (isFinished()) {
       return {
@@ -590,7 +597,7 @@ export function createLevelGame({
 
   /** 按股票汇总一方的成交与终点持仓，按贡献绝对值从大到小排序。 */
   function contributionsOf(actor, account) {
-    const endValuation = valuationPricesAt(endIndex);
+    const endValuation = valuationPricesAt(settleIndex);
     const bySymbol = new Map();
     for (const trade of executed) {
       if (trade.actor !== actor) continue;
@@ -726,7 +733,7 @@ export function createLevelGame({
    * @param {{ selectedSymbol?: string | null }} [options]
    */
   function getView({ selectedSymbol = null } = {}) {
-    const t = day;
+    const t = currentDayIndex();
     const valuation = valuationPricesAt(t);
     const playerEquity = equity(player, valuation);
     const flyEquity = equity(fly, valuation);
@@ -758,7 +765,7 @@ export function createLevelGame({
       lotSize: rules.lotSize ?? null,
       levelNumber: levelIndex + 1,
       levelCount: entry.levels.length,
-      dayNumber: Math.min(t - startIndex + 1, LEVEL_DAYS),
+      dayNumber: Math.min(step + 1, LEVEL_DAYS),
       dayTotal: LEVEL_DAYS,
       date: dates[t],
       finished: isFinished(),
@@ -779,7 +786,11 @@ export function createLevelGame({
       strategy: { ...strategyProfile },
       canLock: !isFinished() && decision !== null,
       lastLock,
-      log: executed.slice(-LOG_LIMIT).reverse(),
+      log: executed
+        .slice(-LOG_LIMIT)
+        .map((item, order) => ({ item, order }))
+        .sort((a, b) => b.item.dayIndex - a.item.dayIndex || a.order - b.order)
+        .map(({ item }) => item),
       summary: isFinished() ? summarize() : null,
     };
   }

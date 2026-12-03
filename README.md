@@ -103,7 +103,7 @@ npm run build:standalone
 测试命令（在项目根目录执行）：
 
 ```text
-npm test                                  # 前端、交易引擎、果蝇模型与 golden 样本（205 项）
+npm test                                  # 前端、交易引擎、果蝇模型与 golden 样本（207 项）
 python scripts/test_us_scenarios.py       # 美股场景数据（10 项）
 python scripts/test_cn_scenarios.py       # A 股场景数据（31 项）
 python scripts/test_train_cn_models.py    # A 股模型复现与一致性（11 项）

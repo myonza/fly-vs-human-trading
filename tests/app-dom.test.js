@@ -405,6 +405,15 @@ test('观望 3 天、关闭倒计时、股票池筛选排序及结算曲线展�
   assert.equal(ui.session.game.getView().dayNumber, dayBefore + 3);
   assert.match(ui.$('message').textContent, /已连续观望 3 天/);
 
+  // 已确认买单后点击「观望 3 天」，不能静默丢单
+  ui.$('confirm-order').handlers.click();
+  const dayWithOrder = ui.session.game.getView().dayNumber;
+  ui.$('hold-3-days').handlers.click();
+  assert.equal(ui.session.game.getView().dayNumber, dayWithOrder, '有已确认操作时观望 3 天不应直接丢单推进');
+  assert.equal(ui.session.game.getView().decision.type, 'order');
+  assert.match(ui.$('message').textContent, /已有已确认的操作/);
+  ui.$('lock-button').handlers.click();
+
   // 跑到终点检查结算页净值曲线与观察评语
   while (!ui.session.view().finished) {
     ui.$('hold-3-days').handlers.click();
@@ -413,4 +422,37 @@ test('观望 3 天、关闭倒计时、股票池筛选排序及结算曲线展�
   assert.match(ui.$('finish').innerHTML, /equity-chart/);
   assert.match(ui.$('finish').innerHTML, /human-observation/);
   assert.match(ui.$('finish').innerHTML, /标普 500/);
+});
+
+test('试玩反馈回归：声音状态统一、下单重置、托管范围条与 2020/2023 去剧透', async () => {
+  const ui = await boot();
+  assert.match(ui.$('sound-label').textContent, /声音：开.*静音/);
+  assert.match(ui.$('sound-toggle').attributes['aria-label'], /声音已开启/);
+  ui.$('sound-toggle').handlers.click();
+  assert.match(ui.$('sound-label').textContent, /声音：关.*开启/);
+  assert.match(ui.$('sound-toggle').attributes['aria-label'], /声音已关闭/);
+
+  pickMarket(ui, 'US');
+  await ui.$('scenario-list').handlers.click(eventFor({ scenarioId: '2020-covid' }));
+  assert.doesNotMatch(ui.$('level-basis').textContent, /3 月 23 日|2237\.40/);
+  assert.match(ui.$('level-list').innerHTML, /2020-02-19 至 2020-04-15/, '第 1 关卡片显示真实第 40 个交易日（不含下一关起点 04-16）');
+
+  ui.$('level-list').handlers.click(eventFor({ levelIndex: '0' }));
+  stopAutoAfterEntry(ui);
+
+  // 选卖出 50% 后，切换到策略托管再切回手动下单，应重置为买入 25%
+  ui.stub.sideButtons.find((b) => b.dataset.side === 'sell').handlers.click();
+  ui.stub.fractionButtons.find((b) => b.dataset.fraction === '0.5').handlers.click();
+  ui.$('trade-tabs').handlers.click(eventFor({ tradeTab: 'strategy' }));
+  assert.match(ui.$('strategy-scope-status').textContent, /确认今日策略.*仅管今天/);
+  ui.$('confirm-strategy').handlers.click();
+  assert.match(ui.$('strategy-scope-status').textContent, /仅今天生效/);
+  ui.$('trade-tabs').handlers.click(eventFor({ tradeTab: 'manual' }));
+  assert.equal(ui.stub.sideButtons.find((b) => b.dataset.side === 'buy').attributes['aria-pressed'], 'true');
+  assert.equal(ui.stub.fractionButtons.find((b) => b.dataset.fraction === '0.25').attributes['aria-pressed'], 'true');
+
+  // 超时提示文案随限时开关更新
+  assert.match(ui.$('hud-timer-note').textContent, /超时自动推进/);
+  ui.$('timer-toggle').handlers.click();
+  assert.match(ui.$('hud-timer-note').textContent, /已关闭限时/);
 });

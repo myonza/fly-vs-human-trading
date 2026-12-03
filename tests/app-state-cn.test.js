@@ -260,7 +260,7 @@ test('A 股果蝇结果与 runFlyLevel（CN_RULES）一致（含除权日结算�
     model: cnModel,
     rules: CN_RULES,
     startIndex: START,
-    endIndex: END,
+    endIndex: END - 1,
     initialCash: INITIAL,
     rebalanceEvery: 3,
     topK: 3,

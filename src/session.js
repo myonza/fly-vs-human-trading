@@ -101,11 +101,14 @@ export function createSession({ readJson }) {
   const currencyOf = (marketId) => catalog?.markets?.[marketId]?.currency;
 
   function levelRows(entry) {
+    const dates = bundles.get(bundleKey(entry.market, entry.id))?.data?.dates;
     return entry.levels.map((level, i) => {
       let status = LEVEL_STATUS.LOCKED;
       if (isCompleted(entry, i)) status = LEVEL_STATUS.COMPLETED;
       else if (isOpen(entry, i)) status = LEVEL_STATUS.OPEN;
-      return { index: i, number: i + 1, start: level.start, end: level.end, days: LEVEL_DAYS, status };
+      const endIndex = dates ? dates.indexOf(level.end) : -1;
+      const end = endIndex > 0 ? dates[endIndex - 1] : level.end;
+      return { index: i, number: i + 1, start: level.start, end, days: LEVEL_DAYS, status };
     });
   }
 

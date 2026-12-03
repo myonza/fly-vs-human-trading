@@ -51,7 +51,7 @@ const baseline = runFlyLevel({
   model,
   rules: US_RULES,
   startIndex,
-  endIndex,
+  endIndex: endIndex - 1,
   initialCash: INITIAL,
   rebalanceEvery: 3,
   threshold: 0,

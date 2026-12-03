@@ -126,17 +126,21 @@ test('锁定前不显示果蝇动作，锁定后显示；非调仓日显示持�
   assert.deepEqual(nonRebalance.fly.trades, []);
 });
 
-test('最后一天不开新仓：第 40 天（终点前一日）仍可操作，终点的所有操作被拒绝', () => {
+test('第 40 天（结算日）仍可确认操作并锁定，锁定后即按第 40 日收盘价结算并结束（40 个净值点），之后所有操作被拒绝', () => {
   const game = newGame();
   holdDays(game, LEVEL_DAYS - 1);
   assert.equal(game.getView().canLock, false, '未确认时不可锁定');
   assert.equal(game.getView().dayNumber, LEVEL_DAYS);
+  assert.equal(game.getView().date, dates[endIndex - 1]);
   assert.equal(game.chooseOrder({ symbol: SYMBOL, side: 'buy', fraction: 0.25 }).ok, true);
   assert.equal(game.lockAndAdvance().ok, true);
 
   const view = game.getView();
   assert.equal(view.finished, true);
-  assert.equal(view.date, dates[endIndex]);
+  assert.equal(view.date, dates[endIndex - 1], '按第 40 个交易日收盘价结算');
+  assert.equal(view.equityCurve.dates.length, LEVEL_DAYS);
+  assert.equal(view.summary.equityCurve.dates.length, LEVEL_DAYS);
+  assert.equal(view.summary.equityCurve.dates.at(-1), dates[endIndex - 1]);
   assert.equal(view.canLock, false);
   assert.ok(view.summary, '终点应给出结算摘要');
   for (const side of ['buy', 'sell']) {
@@ -178,7 +182,7 @@ test('果蝇结果与 runFlyLevel 一致（误差小于 0.01 美元），且不�
     model,
     rules: US_RULES,
     startIndex,
-    endIndex,
+    endIndex: endIndex - 1,
     initialCash: 100_000,
     rebalanceEvery: 3,
     threshold: 0,
@@ -187,6 +191,7 @@ test('果蝇结果与 runFlyLevel 一致（误差小于 0.01 美元），且不�
   const idle = newGame();
   holdDays(idle, LEVEL_DAYS);
   const idleSummary = idle.getView().summary;
+  assert.equal(idleSummary.equityCurve.dates.length, LEVEL_DAYS);
   assert.ok(Math.abs(idleSummary.flyFinal - baseline.finalEquity) < 0.01, `果蝇 ${idleSummary.flyFinal} 与基准 ${baseline.finalEquity} 不一致`);
   assert.ok(Math.abs(idleSummary.flyMaxDrawdown - baseline.maxDrawdown) < 1e-9);
   assert.ok(Math.abs(idleSummary.flyFees - baseline.feesPaid) < 0.01);
@@ -203,6 +208,24 @@ test('果蝇结果与 runFlyLevel 一致（误差小于 0.01 美元），且不�
   const activeSummary = active.getView().summary;
   assert.ok(Math.abs(activeSummary.flyFinal - idleSummary.flyFinal) < 0.01, '玩家操作不应影响果蝇');
   assert.ok(activeSummary.playerTradeCount > 0);
+});
+
+test('操作记录按日期倒序、同日内按执行顺序排列，与驾驶舱一致', () => {
+  const game = newGame();
+  holdDays(game, 4);
+  const view = game.getView();
+  const lock = view.lastLock;
+  assert.equal(lock.fly.rebalanced, true);
+  assert.ok(lock.fly.trades.length >= 2);
+  const sameDayLog = view.log.filter((entry) => entry.date === lock.date && entry.actor === 'fly');
+  assert.deepEqual(
+    sameDayLog.map((e) => `${e.side}:${e.symbol}`),
+    lock.fly.trades.map((t) => `${t.side}:${t.symbol}`),
+    '同日操作记录应与果蝇驾驶舱成交顺序一致',
+  );
+  if (view.log.length > sameDayLog.length) {
+    assert.ok(view.log[0].dayIndex >= view.log[view.log.length - 1].dayIndex, '操作记录应按交易日倒序');
+  }
 });
 
 test('调仓日停牌的股票不被果蝇选中：开始日不停牌，第二次调仓日（起点后第 3 天）停牌，果蝇当日不买入它', () => {

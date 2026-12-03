@@ -16,12 +16,14 @@
  * 退出码：全部检查通过为 0，否则为 1。
  * 用法（项目根目录）：node scripts/headless-cn-level1.js
  */
-import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { LEVEL_DAYS } from '../src/app-state.js';
 import { startApp } from '../src/app.js';
+import { runFlyLevel } from '../src/fly-level.js';
+import { CN_RULES } from '../src/trading-engine.js';
 import { createDomStub, eventFor } from '../tests/helpers/dom-stub.js';
 import { createLocalFetch } from '../tests/helpers/local-fetch.js';
 
@@ -134,29 +136,36 @@ check(Math.abs(summary.playerReturn) < 1 && Math.abs(summary.flyReturn) < 1, '�
 check(summary.playerMaxDrawdown <= 0 && summary.flyMaxDrawdown <= 0, '最大回撤应不大于 0');
 check(stub.byId('finish').innerHTML.includes('¥'), '结算页金额应使用人民币符号');
 
-// 5. 与 scripts/cn-benchmark.js 的果蝇结果比较
-const benchmark = JSON.parse(
-  execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'cn-benchmark.js'), SCENARIO_ID], {
-    cwd: ROOT,
-    encoding: 'utf8',
-    maxBuffer: 64 * 1024 * 1024,
-  }),
-);
-const fly = benchmark.levels[LEVEL_INDEX].fly;
+// 5. 与 runFlyLevel（第 40 个交易日收盘结算）的果蝇结果比较
+const indexData = JSON.parse(readFileSync(path.join(ROOT, 'data', 'scenarios', 'index.json'), 'utf8'));
+const cnEntry = indexData.scenarios.find((s) => s.market === 'CN' && s.id === SCENARIO_ID);
+const cnScenario = JSON.parse(readFileSync(path.join(ROOT, 'data', cnEntry.data), 'utf8'));
+const cnModel = JSON.parse(readFileSync(path.join(ROOT, 'data', cnEntry.model), 'utf8'));
+const startIndex = cnScenario.dates.indexOf(cnEntry.levels[LEVEL_INDEX].start);
+const endIndex = cnScenario.dates.indexOf(cnEntry.levels[LEVEL_INDEX].end);
+const fly = runFlyLevel({
+  symbols: cnScenario.pool,
+  seriesByStock: cnScenario.pool.map((s) => cnScenario.series[s]),
+  model: cnModel,
+  rules: CN_RULES,
+  startIndex,
+  endIndex: endIndex - 1,
+});
+const flyTrades = fly.decisions.reduce((sum, d) => sum + d.trades.length, 0);
 const diffFinal = summary.flyFinal - fly.finalEquity;
 const diffFees = summary.flyFees - fly.feesPaid;
 const diffDrawdown = summary.flyMaxDrawdown - fly.maxDrawdown;
 const trades = summary.flyTradeCount;
-check(Math.abs(diffFinal) < TOLERANCE_YUAN, `果蝇最终资产与 cn-benchmark 相差 ${diffFinal}，超过 ${TOLERANCE_YUAN} 元`);
-check(Math.abs(diffFees) < TOLERANCE_YUAN, `果蝇手续费与 cn-benchmark 相差 ${diffFees}`);
-check(Math.abs(diffDrawdown) < 1e-9, `果蝇最大回撤与 cn-benchmark 相差 ${diffDrawdown}`);
-check(trades === fly.trades, `果蝇交易笔数 ${trades} 与 cn-benchmark 的 ${fly.trades} 不一致`);
+check(Math.abs(diffFinal) < TOLERANCE_YUAN, `果蝇最终资产与 runFlyLevel 相差 ${diffFinal}，超过 ${TOLERANCE_YUAN} 元`);
+check(Math.abs(diffFees) < TOLERANCE_YUAN, `果蝇手续费与 runFlyLevel 相差 ${diffFees}`);
+check(Math.abs(diffDrawdown) < 1e-9, `果蝇最大回撤与 runFlyLevel 相差 ${diffDrawdown}`);
+check(trades === flyTrades, `果蝇交易笔数 ${trades} 与 runFlyLevel 的 ${flyTrades} 不一致`);
 
 // 6. 输出报告
 const money = (value) => `¥${value.toFixed(2)}`;
 const pct = (value) => `${(value * 100).toFixed(2)}%`;
 const level = session.view().levels[LEVEL_INDEX];
-console.log(`无头验证：${session.view().marketLabel} · ${benchmark.id} · 第 1 关（${level.start} 至 ${level.end}，${LEVEL_DAYS} 个交易日）`);
+console.log(`无头验证：${session.view().marketLabel} · ${SCENARIO_ID} · 第 1 关（${level.start} 至 ${level.end}，${LEVEL_DAYS} 个交易日）`);
 console.log(`读取的文件（均在 data/ 内，无网络请求）：${calls.length} 个`);
 console.log('');
 console.log('玩家操作（按交易日）：');
@@ -168,13 +177,13 @@ console.log(`  玩家 ${money(summary.playerFinal)}，收益 ${pct(summary.playe
 console.log(`  果蝇 ${money(summary.flyFinal)}，收益 ${pct(summary.flyReturn)}，最大回撤 ${pct(summary.flyMaxDrawdown)}，交易 ${summary.flyTradeCount} 笔，手续费 ${money(summary.flyFees)}`);
 console.log(`  胜负：${summary.winner}`);
 console.log('');
-console.log('与 scripts/cn-benchmark.js（fly 结果）比较：');
+console.log('与 runFlyLevel（第 40 日收盘结算）比较：');
 console.log(`  最终资产：界面 ${summary.flyFinal.toFixed(6)}，基准 ${fly.finalEquity.toFixed(6)}，差 ${diffFinal.toExponential(2)} 元`);
-console.log(`  手续费差 ${diffFees.toExponential(2)} 元；最大回撤差 ${diffDrawdown.toExponential(2)}；交易笔数 ${trades} / ${fly.trades}`);
+console.log(`  手续费差 ${diffFees.toExponential(2)} 元；最大回撤差 ${diffDrawdown.toExponential(2)}；交易笔数 ${trades} / ${flyTrades}`);
 console.log('');
 if (problems.length > 0) {
   console.log('结果：失败');
   for (const problem of problems) console.log(`  - ${problem}`);
   process.exit(1);
 }
-console.log('结果：通过（无异常，结算数字合理，果蝇结果与 cn-benchmark 一致）');
+console.log('结果：通过（无异常，结算数字合理，果蝇结果与 runFlyLevel 一致）');

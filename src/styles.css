@@ -1595,15 +1595,25 @@ html[data-locale="zh"] .down {
 
 .hud-timer {
   display: grid;
-  flex: 1 1 260px;
+  flex: 1 1 280px;
   grid-template-columns: auto minmax(60px, 1fr) auto auto;
   align-items: center;
-  gap: 10px;
+  gap: 6px 10px;
   min-width: 0;
   color: var(--fg-2);
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 800;
+}
+
+.hud-timer-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.35;
 }
 
 .timer-toggle {
@@ -2464,6 +2474,26 @@ html[data-locale="zh"] .status-tag.down { color: var(--success); }
 
 .strategy-actions button {
   flex: 1 1 0;
+}
+
+.strategy-scope {
+  margin-top: 8px;
+  padding: 7px 9px;
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.strategy-scope.today {
+  color: var(--cyan);
+  border-color: rgba(88, 214, 255, 0.4);
+}
+
+.strategy-scope.active {
+  color: var(--lime);
+  border-color: rgba(208, 255, 68, 0.45);
 }
 
 .manual-controls {

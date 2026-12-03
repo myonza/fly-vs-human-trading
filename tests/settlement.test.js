@@ -64,7 +64,6 @@ function replayPlayerWithEngine(plan) {
     }
     curve.push(equity(account, pricesAt(t)));
   }
-  curve.push(equity(account, pricesAt(endIndex)));
   return {
     final: curve[curve.length - 1],
     drawdown: maxDrawdown(curve),
@@ -95,7 +94,7 @@ test('结算数字与 runFlyLevel 的果蝇基准一致：最终资产、收益�
     model,
     rules: US_RULES,
     startIndex,
-    endIndex,
+    endIndex: endIndex - 1,
     initialCash: INITIAL,
     rebalanceEvery: 3,
     threshold: 0,

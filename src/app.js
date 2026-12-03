@@ -118,6 +118,11 @@ export function startApp({ doc = globalThis.document, fetchFn = (url) => globalT
     };
   }
 
+  function resetOrderDraft() {
+    ui.side = 'buy';
+    ui.fraction = DEFAULT_FRACTION;
+  }
+
   function messageText(message) {
     if (!message) return '';
     return message.key ? t(message.key, message.vars) : localizeError(locale, message.text);
@@ -271,6 +276,7 @@ export function startApp({ doc = globalThis.document, fetchFn = (url) => globalT
     if (!el.timerToggle) return;
     el.timerToggle.setAttribute('aria-pressed', String(timerEnabled));
     el.timerToggle.textContent = t(timerEnabled ? 'hud.timerOn' : 'hud.timerOff');
+    if (el.hudTimerNote) el.hudTimerNote.textContent = t(timerEnabled ? 'hud.timerNoteOn' : 'hud.timerNoteOff');
   }
 
   function ensureDecisionTimer(gv, view) {
@@ -885,6 +891,21 @@ export function startApp({ doc = globalThis.document, fetchFn = (url) => globalT
         })
       : '';
     el.strategyPreview.textContent = strategyPreview;
+    if (el.strategyScopeStatus) {
+      if (ui.auto) {
+        el.strategyScopeStatus.textContent = t('strategy.scopeAuto', {
+          strategy: t(`strategy.${ui.strategy}`),
+          risk: t(riskKey(ui.risk)),
+        });
+        el.strategyScopeStatus.className = 'hint strategy-scope active';
+      } else if (d?.type === 'strategy') {
+        el.strategyScopeStatus.textContent = t('strategy.scopeToday');
+        el.strategyScopeStatus.className = 'hint strategy-scope today';
+      } else {
+        el.strategyScopeStatus.textContent = t('strategy.scopeIdle');
+        el.strategyScopeStatus.className = 'hint strategy-scope';
+      }
+    }
     if (d === null) {
       el.decisionText.textContent = gv.finished ? '' : t('trade.noDecision');
     } else if (d.type === 'hold') {
@@ -999,6 +1020,7 @@ export function startApp({ doc = globalThis.document, fetchFn = (url) => globalT
       runAutoDay();
     } else {
       stopAuto();
+      resetOrderDraft();
       render();
     }
   }
@@ -1095,6 +1117,13 @@ export function startApp({ doc = globalThis.document, fetchFn = (url) => globalT
 
   function holdMultiDays(count = 3) {
     if (!session.game || ui.auto) return;
+    const gv = session.game.getView();
+    if (gv.decision && gv.decision.type !== 'hold') {
+      audio.play('click');
+      ui.message = { kind: 'error', key: 'trade.hold3HasDecision' };
+      render();
+      return;
+    }
     let advanced = 0;
     for (let i = 0; i < count; i++) {
       if (session.view().finished) break;
@@ -1183,8 +1212,10 @@ export function startApp({ doc = globalThis.document, fetchFn = (url) => globalT
 
   function updateSoundControls() {
     const enabled = audio.isEnabled();
+    const actionLabel = enabled ? t('sound.disable') : t('sound.enable');
     el.soundToggle.setAttribute('aria-pressed', String(enabled));
-    el.soundToggle.setAttribute('aria-label', enabled ? t('sound.disable') : t('sound.enable'));
+    el.soundToggle.setAttribute('aria-label', actionLabel);
+    el.soundToggle.setAttribute('title', actionLabel);
     el.soundLabel.textContent = enabled ? t('sound.on') : t('sound.off');
   }
 
@@ -1249,6 +1280,7 @@ export function startApp({ doc = globalThis.document, fetchFn = (url) => globalT
       playerProfile = null;
       profileModalPausedAuto = false;
       ui.tradeTab = 'manual';
+      resetOrderDraft();
       persistManualMode(doc);
       closeProfileModal();
     });
@@ -1353,6 +1385,8 @@ export function startApp({ doc = globalThis.document, fetchFn = (url) => globalT
       const symbol = datasetOf(event, 'button[data-symbol]', 'symbol');
       if (symbol === undefined) return;
       ui.symbol = symbol;
+      const picked = session.game?.getView().stocks.find((s) => s.symbol === symbol);
+      if (picked && !(picked.playerShares > 0) && ui.side === 'sell') resetOrderDraft();
       clearMessageAndRender();
     };
     el.stockRows.addEventListener('click', selectSymbolFrom);
@@ -1379,6 +1413,7 @@ export function startApp({ doc = globalThis.document, fetchFn = (url) => globalT
       const tab = datasetOf(event, 'button[data-trade-tab]', 'tradeTab');
       if (tab === undefined) return;
       audio.play('click');
+      if (tab === 'manual' && ui.tradeTab !== 'manual') resetOrderDraft();
       ui.tradeTab = tab;
       render();
     });
@@ -1497,6 +1532,7 @@ function bindElements(doc) {
     confirmStrategy: byId('confirm-strategy'),
     autoToggle: byId('auto-toggle'),
     strategyPreview: byId('strategy-preview'),
+    strategyScopeStatus: doc.getElementById('strategy-scope-status'),
     stocksHint: byId('stocks-hint'),
     stockSearch: byId('stock-search'),
     stockFilters: doc.getElementById('stock-filters'),
@@ -1532,6 +1568,7 @@ function bindElements(doc) {
     hudTimerSeconds: byId('hud-timer-seconds'),
     hudTimerProgress: byId('hud-timer-progress'),
     timerToggle: doc.getElementById('timer-toggle'),
+    hudTimerNote: doc.getElementById('hud-timer-note'),
     hudFlyStatus: byId('hud-fly-status'),
     hudPlayerPnl: byId('hud-player-pnl'),
     hudGap: byId('hud-gap'),
