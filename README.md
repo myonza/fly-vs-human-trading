@@ -12,6 +12,9 @@
 
 > **虚拟资金，不构成投资建议。** 本项目不连接真实账户，不保证盈利，也不承诺果蝇稳定获胜。
 
+- **在线试玩（GitHub Pages）**：https://myonza.github.io/fly-vs-human-trading/
+- **演示视频（YouTube，1:56）**：https://youtu.be/Xk7gpCHBjVM（2026-12-03 11:00 CST 公开）
+
 ## 本地运行
 
 无需构建，无需后端，无需数据库，无需 API Key。需要 Python 3 用于启动本地静态服务。

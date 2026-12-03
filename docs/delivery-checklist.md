@@ -1,4 +1,4 @@
-# 交付清单（2026-12-02 更新）
+# 交付清单（2026-12-03 更新）
 
 比赛截止：2026-12-04 14:00 PT（北京时间 2026-12-05 06:00）。提交前请在 https://kiroween.devpost.com/rules 核对官方规则。
 
@@ -24,10 +24,10 @@
 | 训练脚本的市场过滤 | 已修复 | 两处各改 1 处，只处理美股条目。未重新训练。 |
 | data/ 中的过期说明文字 | 已同步 | `data/scenarios/index.json` 与 `CN-*.json` 的说明已更新为当前口径。 |
 | 试玩（3–5 人） | 未开始 | 由用户组织。见第 2 节模板。 |
-| 演示视频（≤3 分钟） | 未开始 | 由用户录制。见第 4 节大纲。 |
-| 公共 GitHub 仓库 | 本地已建 | 已初始化本地 `.git`；公共仓库创建与推送仍需用户操作。 |
-| .gitignore | 已创建 | 已排除 `.venv/`、`__pycache__/`、`npm-test-output.txt`、`task12-backup/`、`data/markets/` 等。 |
-| 比赛规则核对 | 未做 | 提交前在官方页面核对。 |
+| 演示视频（≤3 分钟） | 已完成 | 1 分 56 秒（116s）1080p MP4（-14.0 LUFS，全英文界面/配音/字幕，无版权音乐），已上传至 https://youtu.be/Xk7gpCHBjVM（2026-12-03 11:00 CST 公开）。 |
+| 公共 GitHub 仓库与 Pages | 已上线 | 公开仓库 `https://github.com/myonza/fly-vs-human-trading`（MIT License，含完整 `/.kiro/`）；GitHub Pages `https://myonza.github.io/fly-vs-human-trading/` 已部署并经无头 Edge CDP 实测。 |
+| .gitignore | 已创建 | 已排除 `.venv/`、`__pycache__/`、`npm-test-output.txt`、`task12-backup/`、`data/markets/` 等，未排除任何 `.kiro/` 文件。 |
+| 比赛规则核对 | 已核对 | 已逐条核对 https://kiroween.devpost.com/rules 与 FAQ（公开仓库、MIT License、根目录 `/.kiro/`、在线 URL、≤3 分钟公开 YouTube 视频、英文材料与截止时间 2026-12-05 06:00 CST）。 |
 
 2026-12-02 本轮收尾更新文件：
 
@@ -105,6 +105,6 @@
 4. **`%TEMP%` 中的历史临时文件是否删除**
    - 前期排查在 `%TEMP%` 留存 `bty-data-fingerprint-before.txt`、`bty-test-us.txt`、`bty-test-train-us.txt`、`bty-test-train-us-after-fix.txt`，以及 `beat-the-fly-smoke-20261130-104726` 与 `beat-the-fly-edge-profile-20261130` 两个目录（均为调试产物，未擅自删除）。请确认是否需要清理。
 
-5. **公共 GitHub 仓库与推送**：本地 Git 与 `.gitignore` 已配置；如需公开发布参赛，需由用户创建 GitHub 远端仓库、确认可见性并执行 `git push`。
+5. **公共 GitHub 仓库与 Pages（已完成）**：已公开推送至 `https://github.com/myonza/fly-vs-human-trading` 并启用 GitHub Pages（`https://myonza.github.io/fly-vs-human-trading/`）；比赛截止（北京时间 2026-12-05 06:00）后请冻结该仓库与视频，不再修改。
 
 6. **data/ 公开再分发**：`data/` 含由 Yahoo、新浪、中证指数与 fja05680/sp500 整理出的数据。README 已写明使用条款。公开再分发前，请确认这些来源允许。
